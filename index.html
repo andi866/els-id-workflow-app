@@ -236,25 +236,23 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
     setTimeout(function () { muat.style.display = 'none'; }, 250);
   }
 
-  bingkai.onload = function () {
-    /*
-     * Jeda dipendekkan jadi seperempat detik.
-     *
-     * Jeda ini cuma menutupi kedipan saat aplikasinya menggambar
-     * isi pertamanya. Lebih dari itu, yang terjadi orang menatap
-     * layar yang sebenarnya sudah siap.
-     */
-    setTimeout(singkirkanMuat, 250);
-  };
-
   /*
-   * Paling lama tiga detik, apa pun yang terjadi.
+   * (19 Des) Layar muat TIDAK lagi disingkirkan saat bingkai selesai
+   * dimuat.
    *
-   * Kalau sampai segitu belum tampil juga, lebih baik aplikasinya
-   * yang terlihat — walau masih setengah jadi — daripada layar
-   * muat yang tidak memberi tahu apa-apa.
+   * "Selesai dimuat" di sini hanya halaman luar milik Google; aplikasi
+   * di dalamnya belum tampil. Akibatnya tim melihat layar muat, lalu
+   * putih kosong, lalu layar muat milik aplikasi: dua kali.
+   *
+   * Sekarang layar ini menunggu pesan { els: 'siap' } dari aplikasi,
+   * yang dikirim begitu layar pertamanya (login, beranda, atau pesan
+   * galat) benar-benar tergambar. Jadi cukup satu layar muat dari
+   * awal sampai aplikasinya tampil.
+   *
+   * Jaring pengaman: paling lama 12 detik, supaya layar ini tidak
+   * pernah menutupi aplikasi selamanya.
    */
-  setTimeout(singkirkanMuat, 3000);
+  setTimeout(singkirkanMuat, 12000);
 
   // Kalau lebih dari 20 detik belum tampil juga, beri jalan keluar
   setTimeout(function () {
@@ -299,6 +297,9 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
     var d = e.data;
     if (!d || !d.els) return;
 
+    // Aplikasi sudah menggambar layar pertamanya
+    if (d.els === 'siap') { singkirkanMuat(); return; }
+
     // Diingat supaya jawabannya sampai ke lapisan yang benar
     penanya = e.source;
 
@@ -332,7 +333,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
          ---------------------------------------------------------- */
       /* Pemeriksaan cepat: pembungkus ini versi berapa */
       if (d.els === 'versi') {
-        (e.source || bingkai.contentWindow).postMessage({ els: 'versi-hasil', v: 6 }, '*');
+        (e.source || bingkai.contentWindow).postMessage({ els: 'versi-hasil', v: 7 }, '*');
         return;
       }
 
