@@ -68,6 +68,13 @@
   }
   #muat.pergi { opacity: 0; pointer-events: none }
 
+  /* Mengikuti pilihan tampilan di aplikasinya */
+  .gelap, .gelap body, .gelap #muat { background: #131A28 }
+  .gelap #muat b { color: #F3F6FC }
+  .gelap #muat span { color: #B9C5DC }
+  .gelap .logo { background: #33302F }
+  .gelap .bar { background: #2B3850 }
+
   .logo {
     color: var(--brand);
     background: #FFF1E8;
@@ -102,58 +109,35 @@
   #gagal { display: none; text-align: center; padding: 0 28px }
   #gagal a { color: var(--brand); font-weight: 700 }
 
-  /* Lapisan tanya sidik jari — muncul di atas aplikasinya */
-  #sidik-tanya {
-    position: fixed;
-    inset: 0;
-    z-index: 50;
-    background: rgba(17, 23, 34, .45);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
+  /* Ketukan pengganti, hanya kalau HP-nya menolak permintaan langsung */
+  #hp-tanya {
+    position: fixed; inset: 0; z-index: 50; padding: 24px;
+    background: rgba(17, 23, 34, .5);
+    display: flex; align-items: center; justify-content: center;
   }
-
-  .sidik-kotak {
-    background: #fff;
-    border-radius: 18px;
-    padding: 26px 22px 20px;
-    max-width: 320px;
-    width: 100%;
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: 0 24px 60px rgba(17, 23, 34, .3);
+  #hp-tanya div {
+    background: #fff; border-radius: 18px; padding: 24px 22px 16px;
+    max-width: 300px; width: 100%; text-align: center;
+    display: flex; flex-direction: column; gap: 10px;
   }
-
-  .sidik-kotak b { font-size: 17px; color: #1A1D23 }
-  .sidik-kotak span { font-size: 13px; color: #71798A; line-height: 1.5 }
-
-  .sidik-ok {
-    margin-top: 10px;
-    background: var(--brand);
-    color: #fff;
-    border: 0;
-    border-radius: 11px;
-    padding: 13px;
-    font-size: 15px;
-    font-weight: 700;
-    cursor: pointer;
+  #hp-tanya b { font-size: 17px; color: #1A1D23 }
+  #hp-tanya button {
+    border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 700;
+    background: var(--brand); color: #fff; cursor: pointer;
   }
-  .sidik-ok:disabled { opacity: .6 }
-
-  .sidik-batal {
-    background: none;
-    border: 0;
-    color: #71798A;
-    font-size: 13px;
-    padding: 6px;
-    cursor: pointer;
-  }
+  #hp-tanya button.batal { background: none; color: #5B6373; font-weight: 500; padding: 8px }
 </style>
 </head>
 <body>
+<script>
+// Tema sama dengan aplikasinya sejak layar muat (otomatis: malam jam 18 sampai 4)
+try {
+  var tema = localStorage.getItem('els_tema'), jam = new Date().getHours();
+  if (tema === 'gelap' || (tema !== 'terang' && (jam >= 18 || jam < 4))) {
+    document.documentElement.classList.add('gelap');
+  }
+} catch (e) {}
+</script>
 
 <div id="muat">
   <div class="logo">
@@ -181,17 +165,8 @@
   </div>
 </div>
 
-<!--
-  Izin sidik jari diteruskan ke bingkai di dalamnya.
-
-  Tanpa dua izin terakhir, peramban menolak permintaan sidik jari
-  dari halaman di dalam bingkai — itu aturan keamanan bawaan, dan
-  izinnya memang harus diberikan dari luar seperti ini.
--->
 <iframe id="app" title="ELS.ID Workflow"
-        allow="clipboard-write; autoplay;
-               publickey-credentials-create *;
-               publickey-credentials-get *"></iframe>
+        allow="clipboard-write; autoplay"></iframe>
 
 <script>
 /* ============================================================
@@ -292,261 +267,166 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
      Jadi simpanannya dititipkan ke sini. Yang dititipkan hanya
      token login dan pengaturan kecil milik perangkat — tidak ada
      data transaksi, tidak ada PIN.
+
+     Hanya aplikasi di dalam bingkai kita yang dilayani: halaman lain
+     yang membuka alamat ini tidak bisa meminta simpanannya.
      ============================================================ */
+  function dariAplikasi(w) {
+    for (var i = 0; w && i < 5; i++) {
+      if (w === bingkai.contentWindow) return true;
+      if (w === w.parent) return false;
+      w = w.parent;
+    }
+    return false;
+  }
+
+  function simpanan() {
+    var isi = {};
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf('els_') === 0) isi[k] = localStorage.getItem(k);
+    }
+    return { els: 'data', data: isi, sidik: bisaHp };
+  }
   window.addEventListener('message', function (e) {
     var d = e.data;
-    if (!d || !d.els) return;
+    if (!d || !d.els || !dariAplikasi(e.source)) return;
 
     // Aplikasi sudah menggambar layar pertamanya
     if (d.els === 'siap') { singkirkanMuat(); return; }
 
     // Diingat supaya jawabannya sampai ke lapisan yang benar
     penanya = e.source;
+    asal = e.origin;
 
     try {
       if (d.els === 'ambil') {
-        var isi = {};
-        for (var i = 0; i < localStorage.length; i++) {
-          var k = localStorage.key(i);
-          if (k && k.indexOf('els_') === 0) isi[k] = localStorage.getItem(k);
-        }
-        (e.source || bingkai.contentWindow).postMessage({ els: 'data', data: isi }, '*');
+        kirim(simpanan());
         return;
       }
 
       if (d.els === 'simpan' && d.k) { localStorage.setItem(d.k, d.v); return; }
       if (d.els === 'hapus' && d.k) { localStorage.removeItem(d.k); return; }
 
-      /* ----------------------------------------------------------
-         SIDIK JARI DIKERJAKAN DI SINI, BUKAN DI DALAM BINGKAI
-
-         Dua alasan.
-
-         Pertama, peramban menolak permintaan sidik jari dari dalam
-         bingkai milik asal lain — walau izinnya sudah diteruskan,
-         sebagian peramban tetap menolaknya.
-
-         Kedua, kunci sidik jari terikat pada nama situs. Alamat
-         Google untuk aplikasi ini bisa berganti sewaktu-waktu, dan
-         begitu berganti, kunci yang sudah terdaftar tidak dikenali
-         lagi. Alamat halaman ini tidak pernah berganti.
-         ---------------------------------------------------------- */
-      /* Pemeriksaan cepat: pembungkus ini versi berapa */
-      if (d.els === 'versi') {
-        (e.source || bingkai.contentWindow).postMessage({ els: 'versi-hasil', v: 7 }, '*');
-        return;
-      }
-
-      if (d.els === 'sidik-daftar' || d.els === 'sidik-minta') {
-        /*
-         * Diakui dulu bahwa permintaannya sampai.
-         *
-         * Tanpa ini aplikasi di dalam tidak bisa membedakan dua
-         * keadaan: pembungkusnya versi lama yang tidak mengenali
-         * permintaan ini, atau orangnya yang masih memandangi
-         * kotak sidik jari. Keduanya terlihat sama — menunggu.
-         */
-        try {
-          (e.source || bingkai.contentWindow).postMessage({ els: 'sidik-ack' }, '*');
-        } catch (e2) {}
-
-        /*
-         * Harus ada ketukan di halaman INI dulu.
-         *
-         * Peramban hanya mengizinkan permintaan sidik jari kalau
-         * orangnya baru saja menyentuh halaman yang memintanya.
-         * Ketukan tadi terjadi di dalam bingkai — bagi peramban itu
-         * halaman lain, jadi permintaannya menggantung tanpa
-         * jawaban sampai waktunya habis.
-         *
-         * Jadi tombolnya dimunculkan di sini, dan ketukan pada
-         * tombol itulah yang menjalankannya.
-         */
-        tawarkanSidik(d);
-        return;
-      }
+      if (HP[d.els]) HP[d.els](d);
     } catch (err) {}
   });
 
-  function acak(n) {
-    var a = new Uint8Array(n);
-    crypto.getRandomValues(a);
-    return a;
+  /*
+   * Jawaban dikirim ke yang bertanya, bukan ke bingkai terluar:
+   * aplikasinya dua lapis di dalam (bingkai Google, lalu aplikasinya).
+   */
+  var penanya = null, asal = '';
+
+  function kirim(isi) {
+    if (penanya) penanya.postMessage(isi, asal === 'null' ? '*' : asal);
   }
+
+  /* ============================================================
+     SIDIK JARI / FACE ID (25 Des)
+
+     Dikerjakan di sini karena HP menolak permintaan dari dalam
+     bingkai, dan kuncinya terikat pada alamat halaman ini.
+
+       hp-daftar   mendaftarkan HP ini lewat pengaman bawaannya
+       hp-simpan   menitipkan kunci acak dari server
+       hp-buka     memeriksa orangnya, lalu mengeluarkan kunci itu
+       hp-lepas    melupakan semuanya
+
+     Kunci dan nomor daftarnya sengaja tidak berawalan "els_", jadi
+     tidak pernah ikut terkirim bersama simpanan biasa.
+     ============================================================ */
+  var KUNCI = 'elshp_kunci', NOMOR = 'elshp_nomor';
+
+  // Cara lama menyimpan PIN di sini. Dibuang.
+  try {
+    localStorage.removeItem('els_sidik');
+    localStorage.removeItem('els_sidik_akun');
+  } catch (e) {}
+
+  var bisaHp = false;
+  try {
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+      .then(function (ya) { bisaHp = ya === true; }, function () {});
+  } catch (e) {}
+
+  function acak(n) { return crypto.getRandomValues(new Uint8Array(n)); }
 
   /*
-   * Jawaban dikirim ke yang bertanya, bukan ke bingkai terluar.
-   *
-   * Aplikasinya berada dua lapis di dalam: pembungkus ini memuat
-   * bingkai Google, dan Google memuat bingkai aplikasinya sendiri.
-   * Mengirim ke bingkai terluar berarti jawabannya berhenti di
-   * tengah dan tidak pernah sampai.
+   * Diminta langsung, tanpa tombol tambahan. Ketukan di dalam aplikasi
+   * sudah dihitung sebagai ketukan di sini. HP yang tetap menolak
+   * menjawab seketika, sebelum layar pengamannya sempat tampil; untuk
+   * itu saja diberi satu tombol. Membatalkan tidak memunculkan apa pun.
    */
-  var penanya = null;
-
-  function balas(jenis, ok, pesan, id) {
-    var tujuan = penanya || (bingkai.contentWindow);
-    try {
-      tujuan.postMessage(
-        { els: jenis, ok: !!ok, pesan: pesan || '', id: id || '' }, '*');
-    } catch (e) {}
-  }
-
-  /** Lapisan bertombol, supaya ketukannya terjadi di halaman ini */
-  function tawarkanSidik(d) {
-    var daftar = d.els === 'sidik-daftar';
-    var lama = document.getElementById('sidik-tanya');
-    if (lama && lama.parentNode) lama.parentNode.removeChild(lama);
-
-    var box = document.createElement('div');
-    box.id = 'sidik-tanya';
-    box.innerHTML =
-      '<div class="sidik-kotak">' +
-        '<div style="font-size:34px">👆</div>' +
-        '<b>' + (daftar ? 'Nyalakan sidik jari' : 'Masuk dengan sidik jari') + '</b>' +
-        '<span>Ketuk tombol di bawah, lalu ikuti petunjuk perangkat Anda.</span>' +
-        '<button class="sidik-ok">' +
-          (daftar ? 'Lanjutkan' : 'Buka sekarang') + '</button>' +
-        '<button class="sidik-batal">Nanti saja</button>' +
-      '</div>';
-
-    document.body.appendChild(box);
-
-    box.querySelector('.sidik-ok').onclick = function () {
-      box.querySelector('.sidik-ok').textContent = 'Menunggu perangkat…';
-      box.querySelector('.sidik-ok').disabled = true;
-      tanganiSidik(d, box);
+  function mintaHp(jenis, minta, otomatis, berhasil) {
+    var gagal = function (e) {
+      kirim({ els: jenis + '-hasil', ok: false,
+        kode: e && (e.name === 'NotAllowedError' || e.name === 'AbortError') ? 'BATAL' : 'HP' });
     };
+    var mulai = Date.now();
+    minta().then(berhasil).catch(function (e) {
+      if (otomatis || !e || e.name !== 'NotAllowedError' || Date.now() - mulai > 700) return gagal(e);
 
-    box.querySelector('.sidik-batal').onclick = function () {
-      tutupSidik(box);
-      balas(d.els + '-hasil', false, 'Dibatalkan.');
-    };
-  }
-
-  function tutupSidik(box) {
-    if (box && box.parentNode) box.parentNode.removeChild(box);
-  }
-
-  function tanganiSidik(d, box) {
-    if (!window.PublicKeyCredential || !navigator.credentials) {
-      tutupSidik(box);
-      return balas(d.els + '-hasil', false, 'Perangkat ini tidak mendukung sidik jari.');
-    }
-
-    if (d.els === 'sidik-daftar') {
-      /*
-       * Dicoba dua kali, dari yang ketat ke yang longgar.
-       *
-       * Pengelola kunci di Android sering menolak pilihan ketat
-       * dengan pesan "unknown error" — biasanya karena kunci yang
-       * bisa dicari (residentKey) tidak didukung, atau pemeriksaan
-       * orangnya dipaksa padahal perangkatnya tidak siap.
-       *
-       * Pilihan longgar tetap aman untuk keperluan ini: yang kita
-       * butuhkan cuma jawaban "orangnya benar" dari perangkat,
-       * bukan kunci yang bisa dipakai lintas perangkat.
-       */
-      var dasar = {
-        challenge: acak(32),
-        rp: { name: 'ELS.ID Workflow' },
-        user: {
-          id: acak(16),
-          name: String(d.nama || 'pengguna'),
-          displayName: String(d.tampil || 'Pengguna')
-        },
-        pubKeyCredParams: [{ type: 'public-key', alg: -7 },
-                           { type: 'public-key', alg: -257 }],
-        timeout: 60000,
-        attestation: 'none'
-      };
-
-      var ketat = Object.assign({}, dasar, {
-        authenticatorSelection: {
-          authenticatorAttachment: 'platform',
-          userVerification: 'required',
-          residentKey: 'discouraged',
-          requireResidentKey: false
-        }
-      });
-
-      var longgar = Object.assign({}, dasar, {
-        authenticatorSelection: { userVerification: 'preferred' }
-      });
-
-      var simpanHasil = function (cred) {
-        if (!cred) throw new Error('Dibatalkan.');
-        var id = btoa(String.fromCharCode.apply(null, new Uint8Array(cred.rawId)));
-        localStorage.setItem('els_sidik', id);
-        tutupSidik(box);
-        balas('sidik-daftar-hasil', true, '', id);
-      };
-
-      navigator.credentials.create({ publicKey: ketat })
-        .then(simpanHasil)
-        .catch(function (e1) {
-          var p1 = String(e1 && e1.message ? e1.message : e1);
-
-          // Dibatalkan sendiri tidak perlu dicoba ulang
-          if (/NotAllowed|abort|cancel|Dibatalkan/i.test(p1)) {
-            tutupSidik(box);
-            return balas('sidik-daftar-hasil', false, 'Dibatalkan.');
-          }
-
-          return navigator.credentials.create({ publicKey: longgar })
-            .then(simpanHasil)
-            .catch(function (e2) {
-              var p2 = String(e2 && e2.message ? e2.message : e2);
-              tutupSidik(box);
-              balas('sidik-daftar-hasil', false, p2 || p1);
-            });
-        });
-      return;
-    }
-
-    var simpan = localStorage.getItem('els_sidik');
-    if (!simpan) {
-      return balas('sidik-minta-hasil', false, 'Belum dinyalakan di perangkat ini.');
-    }
-
-    var biner = Uint8Array.from(atob(simpan), function (c) { return c.charCodeAt(0); });
-
-    var cobaBuka = function (verifikasi) {
-      return navigator.credentials.get({
-        publicKey: {
-          challenge: acak(32),
-          allowCredentials: [{ type: 'public-key', id: biner }],
-          userVerification: verifikasi,
-          timeout: 60000
-        }
-      });
-    };
-
-    cobaBuka('required').then(function (hasil) {
-      if (!hasil) throw new Error('Dibatalkan.');
-      tutupSidik(box);
-      balas('sidik-minta-hasil', true);
-    }).catch(function (e1) {
-      var p1 = String(e1 && e1.message ? e1.message : e1);
-
-      if (/NotAllowed|abort|cancel|Dibatalkan/i.test(p1)) {
-        tutupSidik(box);
-        return balas('sidik-minta-hasil', false, 'Dibatalkan.');
-      }
-
-      // Sama seperti saat mendaftar: dicoba sekali lagi dengan
-      // pilihan yang lebih longgar
-      cobaBuka('preferred').then(function (hasil2) {
-        if (!hasil2) throw new Error('Dibatalkan.');
-        tutupSidik(box);
-        balas('sidik-minta-hasil', true);
-      }).catch(function (e2) {
-        tutupSidik(box);
-        balas('sidik-minta-hasil', false,
-          String(e2 && e2.message ? e2.message : e2) || p1);
-      });
+      var box = document.createElement('div');
+      box.id = 'hp-tanya';
+      box.innerHTML = '<div><b>Satu ketukan lagi</b><button class="ok">Lanjutkan</button>' +
+        '<button class="batal">Batal</button></div>';
+      document.body.appendChild(box);
+      box.querySelector('.ok').onclick = function () { box.remove(); minta().then(berhasil).catch(gagal); };
+      box.querySelector('.batal').onclick = function () { box.remove(); gagal(e); };
     });
   }
+
+  var HP = {
+    'hp-daftar': function (d) {
+      mintaHp('hp-daftar', function () {
+        return navigator.credentials.create({ publicKey: {
+          challenge: acak(32),
+          rp: { name: 'ELS.ID Workflow' },
+          // Nomor akunnya tetap, jadi mendaftar ulang menggantikan yang lama
+          user: { id: new TextEncoder().encode('els-' + d.id), name: String(d.nama), displayName: String(d.tampil || d.nama) },
+          pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+          authenticatorSelection: {
+            authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'
+          },
+          timeout: 60000,
+          attestation: 'none'
+        } });
+      }, false, function (cred) {
+        localStorage.removeItem(KUNCI);
+        localStorage.setItem(NOMOR, btoa(String.fromCharCode.apply(null, new Uint8Array(cred.rawId))));
+        kirim({ els: 'hp-daftar-hasil', ok: true });
+      });
+    },
+
+    'hp-simpan': function (d) {
+      localStorage.setItem(KUNCI, String(d.kunci));
+      kirim({ els: 'hp-simpan-hasil', ok: true });
+    },
+
+    'hp-buka': function (d) {
+      var nomor = localStorage.getItem(NOMOR), kunci = localStorage.getItem(KUNCI);
+      if (!nomor || !kunci) return kirim({ els: 'hp-buka-hasil', ok: false, kode: 'HP' });
+
+      mintaHp('hp-buka', function () {
+        return navigator.credentials.get({ publicKey: {
+          challenge: acak(32),
+          allowCredentials: [{
+            type: 'public-key', transports: ['internal'],
+            id: Uint8Array.from(atob(nomor), function (c) { return c.charCodeAt(0); })
+          }],
+          userVerification: 'required',
+          timeout: 60000
+        } });
+      }, d.otomatis, function () { kirim({ els: 'hp-buka-hasil', ok: true, kunci: kunci }); });
+    },
+
+    'hp-lepas': function () {
+      localStorage.removeItem(KUNCI);
+      localStorage.removeItem(NOMOR);
+      kirim({ els: 'hp-lepas-hasil', ok: true });
+    }
+  };
 
   /*
    * Simpanan dikirim ulang saat aplikasi kembali dibuka.
@@ -559,14 +439,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) return;
 
-    try {
-      var isi = {};
-      for (var i = 0; i < localStorage.length; i++) {
-        var k = localStorage.key(i);
-        if (k && k.indexOf('els_') === 0) isi[k] = localStorage.getItem(k);
-      }
-      (penanya || bingkai.contentWindow).postMessage({ els: 'data', data: isi }, '*');
-    } catch (err) {}
+    try { kirim(simpanan()); } catch (err) {}
   });
 
   // Pendaftaran service worker — ini yang membuatnya bisa dipasang
