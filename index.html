@@ -156,7 +156,9 @@
   }
   #kam footer p { margin: 0 0 10px; font-size: 14px; line-height: 1.4 }
   #kam footer p.salah { color: #FF9F8F }
-  #kam footer p.ok { color: #5BE584; font-weight: 700 }
+  #kam footer p.ok { color: #5BE584 }
+  #kam footer p.awas { color: #FFC861 }
+  #kam footer p.ok, #kam footer p.awas { font-size: 17px; font-weight: 700; overflow-wrap: anywhere }
   #kam .kode button {
     display: block; width: 100%; margin-bottom: 8px; padding: 13px 14px; border-radius: 12px; text-align: left;
     background: #fff; color: #11151C; font-size: 16px; font-weight: 700; overflow-wrap: anywhere;
@@ -482,7 +484,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
 
        kamera-buka   { judul, sub, tahu: [SN dikenal], bukan: [kode barang], langsung }
        kamera-kode   ke aplikasi: satu SN
-       kamera-jawab  { ok, judul, sub, pesan, selesai }
+       kamera-jawab  { ok, judul, sub, pesan, selesai, awas, tahan (ms) }
        kamera-tutup  ke dua arah
 
      Satu dus memuat beberapa barcode. SN yang dikenal langsung masuk;
@@ -604,13 +606,13 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
       K.tulis(d);
       K.pilihan = [];
       K.gambar();
-      K.pesan(d.pesan || '', d.ok ? 'ok' : 'salah');
+      K.pesan(d.pesan || '', !d.ok ? 'salah' : d.awas ? 'awas' : 'ok');
       K.q('.garis').classList.toggle('ok', !!d.ok);
       setTimeout(function () {
         if (no !== K.giliran) return;
         K.q('.garis').classList.remove('ok');
         if (d.selesai) K.tutup(); else K.tunggu = false;
-      }, d.ok ? 700 : 1500);
+      }, d.ok ? Math.min(Number(d.tahan) || 700, 4000) : 1500);
     },
 
     tulis: function (d) {
