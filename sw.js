@@ -19,7 +19,7 @@
  * Tanpa itu, HP yang sudah memasang tetap memakai halaman lama
  * yang tersimpan — dan perbaikan apa pun di sini tidak terasa.
  */
-var VERSI = 'els-workflow-v10';
+var VERSI = 'els-workflow-v11';
 
 /*
  * Halaman pembungkusnya TIDAK ikut disimpan.
