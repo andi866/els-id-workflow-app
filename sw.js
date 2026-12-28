@@ -19,11 +19,11 @@
  * Tanpa itu, HP yang sudah memasang tetap memakai halaman lama
  * yang tersimpan — dan perbaikan apa pun di sini tidak terasa.
  */
-var VERSI = 'els-workflow-v13';
+var VERSI = 'els-workflow-v14';
 
 /*
  * (28 Des) Halaman pembungkusnya dijawab dari simpanan, supaya
- * kerangka aplikasinya tampil seketika.
+ * layar pembukanya tampil seketika.
  *
  * Yang baru selalu diambil di belakang setiap kali dibuka. Jadi
  * kalau halamannya diperbaiki, HP memakainya paling lambat pada

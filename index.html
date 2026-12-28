@@ -57,124 +57,62 @@
     height: 100%;
   }
 
-  /* Layar muat, dibuat sama dengan yang di dalam aplikasinya */
+  /*
+   * Layar pembuka (28 Des): tokoh laptop kecil dan sapaan, bukan lagi
+   * kerangka kosong. Gaya .lk sama dengan yang di dalam aplikasinya
+   * (Styles.html), supaya pergantiannya tidak terasa.
+   */
   #muat {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: #fff;
-    z-index: 10;
+    position: fixed; inset: 0; z-index: 10; box-sizing: border-box; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    background: linear-gradient(155deg, #FFE3C4 0%, #FFF7EE 28%, #F8FBFF 58%, #DCEAFF 100%);
     transition: opacity .25s ease;
   }
   #muat.pergi { opacity: 0; pointer-events: none }
+  #muat .lk { font-size: 13px; margin-bottom: 14px }
+  #muat > b { font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: #1A1D23; max-width: 100%; overflow-wrap: anywhere }
+  #pesan { font-size: 14px; color: #5F6878 }
+  #muat small { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 12.5px; font-weight: 650; color: #8A5A3A }
 
   /* Mengikuti pilihan tampilan di aplikasinya */
-  .gelap, .gelap body, .gelap #muat { background: #131A28 }
-  .gelap #muat b { color: #F3F6FC }
-  .gelap #muat span { color: #B9C5DC }
-  .gelap .logo { background: #33302F }
-  .gelap .bar { background: #2B3850 }
+  .gelap, .gelap body { background: #131A28 }
+  .gelap #muat { background: linear-gradient(155deg, #2C2320 0%, #171D2B 32%, #131A28 60%, #14294A 100%) }
+  .gelap #muat > b { color: #F3F6FC }
+  .gelap #pesan, .gelap #muat small { color: #B9C5DC }
+  .gelap .lk-by { background: #000; opacity: .4 }
 
-  .logo {
-    color: var(--brand);
-    background: #FFF1E8;
-    width: 92px; height: 92px;
-    border-radius: 26px;
-    display: grid;
-    place-content: center;
-  }
-
-  #muat b { font-size: 19px; font-weight: 800; color: #1A1D23 }
-  #muat span { color: #71798A; font-size: 13px }
-
-  .bar {
-    margin-top: 14px;
-    width: 168px; height: 4px;
-    border-radius: 99px;
-    background: #E4E7EC;
-    overflow: hidden;
-  }
-  .bar i {
-    display: block;
-    width: 42%; height: 100%;
-    border-radius: 99px;
-    background: var(--brand);
-    animation: geser 1s ease-in-out infinite;
-  }
-  @keyframes geser {
-    0%   { transform: translateX(-100%) }
-    100% { transform: translateX(240%) }
-  }
-
-  /*
-   * Kerangka aplikasi (28 Des): menu orangnya langsung tampil selagi
-   * Google menyiapkan isinya. Ukurannya mengikuti aplikasinya supaya
-   * tidak bergeser saat isinya datang.
-   */
-  #muat.rangka { display: block; background: linear-gradient(155deg, #FFE3C4 0%, #FFF7EE 28%, #F8FBFF 58%, #DCEAFF 100%) }
-  #muat.rangka > .logo, #muat.rangka > b, #muat.rangka > .bar { display: none }
-  #muat.rangka > #pesan {
-    position: absolute; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
-    background: #fff; border-radius: 99px; padding: 8px 16px; box-shadow: 0 4px 16px rgba(20, 30, 50, .12); white-space: nowrap;
-  }
-  #muat.rangka > #gagal {
-    position: absolute; left: 16px; right: 16px; top: 34%; background: #fff; border-radius: 18px; padding: 16px 20px;
-    box-shadow: 0 8px 30px rgba(20, 30, 50, .18);
-  }
-  #rangka { display: none; height: 100% }
-  .rangka #rangka { display: flex }
-  #rangka .sisi {
-    width: 248px; box-sizing: border-box; border-right: 1px solid #E4E7EC; padding: 16px 10px; overflow: hidden;
-    background: linear-gradient(180deg, #fff 0%, #FFF9F2 55%, #FFECD6 100%);
-  }
-  #rangka .toko { padding: 0 6px 40px 51px; position: relative; min-height: 36px; font-size: 11px; color: #71798A }
-  #rangka .toko::before { content: ''; position: absolute; left: 6px; top: 0; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(#FF9A52, #E8590C) }
-  #rangka .toko b { display: block; font-size: 14.5px; color: #1A1D23 }
-  #rangka .m { height: 42px; display: flex; align-items: center; gap: 11px; padding: 0 12px; margin-bottom: 2px; font-size: 13.5px; color: #5A6372; border-radius: 11px; white-space: nowrap }
-  #rangka .m i { flex: 0 0 28px; height: 28px; border-radius: 8px; background: #E3E6EC }
-  #rangka .m.on { background: #FFF1E8; color: #C44A08; font-weight: 650 }
-  #rangka .m.on i, #rangka .t.on i { background: linear-gradient(#FF9A52, #E8590C) }
-  #rangka .isi { flex: 1; min-width: 0; display: flex; flex-direction: column }
-  #rangka .atas {
-    flex: 0 0 auto; min-height: 60px; padding: env(safe-area-inset-top) 24px 0; display: flex; align-items: center; gap: 10px;
-    background: rgba(255, 255, 255, .76); border-bottom: 1px solid #E4E7EC; box-sizing: border-box;
-  }
-  #rangka .atas b { flex: 1; font-size: 16.5px; font-weight: 700 }
-  #rangka .atas u { width: 28px; height: 28px; border-radius: 99px; background: linear-gradient(#FF9A52, #E8590C); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; display: grid; place-content: center }
-  #rangka .atas span { font-size: 13px; font-weight: 600; color: #434A56 }
-  #rangka .kartu { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden }
-  #rangka .kartu i { display: block; border-radius: 22px; background: rgba(255, 255, 255, .8); animation: napas 1.2s ease-in-out infinite alternate }
-  #rangka .kartu i:first-child { height: 228px } #rangka .kartu i { height: 190px }
-  @keyframes napas { from { opacity: 1 } to { opacity: .55 } }
-  #rangka .bawah { display: none }
-  @media (max-width: 760px) {
-    #rangka .sisi, #rangka .atas span { display: none }
-    #rangka .atas { padding: env(safe-area-inset-top) 19px 0 16px; min-height: calc(60px + env(safe-area-inset-top)) }
-    #rangka .kartu { padding: 12px }
-    #rangka .kartu i:first-child { height: 356px }
-    #rangka .bawah {
-      display: flex; background: rgba(255, 255, 255, .76); border-top: 1px solid #E4E7EC; min-height: 64px;
-      padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box;
-    }
-    #rangka .t { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 7px; font-size: 10.5px; font-weight: 600; color: #71798A }
-    #rangka .t i { width: 30px; height: 30px; border-radius: 9px; background: #DDE1E8 }
-    #rangka .t.on { color: #E8590C }
-  }
-  .gelap #muat.rangka { background: linear-gradient(155deg, #2C2320 0%, #171D2B 32%, #131A28 60%, #14294A 100%) }
-  .gelap #rangka .sisi { background: linear-gradient(180deg, #182031 0%, #1A2030 60%, #30251F 100%) }
-  .gelap #rangka .sisi, .gelap #rangka .atas, .gelap #rangka .bawah { border-color: #2B3850 }
-  .gelap #rangka .atas, .gelap #rangka .bawah { background: rgba(24, 32, 49, .8) }
-  .gelap #rangka .kartu i { background: rgba(38, 48, 70, .8) }
-  .gelap #rangka .m, .gelap #rangka .t, .gelap #rangka .atas span { color: #B9C5DC }
-  .gelap #rangka .m:not(.on) i, .gelap #rangka .t:not(.on) i { background: #2B3850 }
-  .gelap #rangka .toko b { color: #F3F6FC }
-  .gelap #rangka .m.on { background: #3A2A22; color: #FFB07A }
-  .gelap #rangka .t.on { color: #FF9A52 }
-  .gelap #muat.rangka > #pesan, .gelap #muat.rangka > #gagal { background: #1E2738 }
+  /* Tokoh laptop kecil (28 Des). Ukurannya mengikuti font-size, gerakannya
+     hanya transform dan opacity supaya tetap mulus di HP lama. */
+  .lk{position:relative;display:block;width:12em;height:11em;font-size:10px;line-height:0;flex:none}
+  .lk *{position:absolute;display:block;box-sizing:border-box}
+  .lk-by{left:2.6em;bottom:0;width:6.8em;height:1em;border-radius:50%;background:#7A3A12;opacity:.2;animation:lkBy 1.15s infinite}
+  .lk-bd{inset:0 0 .5em;transform-origin:50% 100%;animation:lkBd 1.15s infinite}
+  .lk-ly{left:2em;top:1.7em;width:8em;height:6em;border-radius:1.25em;background:linear-gradient(160deg,#FFA45C,#E8590C)}
+  .lk-ly::before{content:'';position:absolute;inset:.55em;border-radius:.8em;background:#FFF8F0}
+  .lk-al{left:.9em;top:7.35em;width:10.2em;height:1.35em;border-radius:.45em .45em 1em 1em;background:linear-gradient(#FFB77D,#D94E06)}
+  .lk-al::after{content:'';position:absolute;left:3.9em;top:0;width:2.4em;height:.42em;border-radius:0 0 .4em .4em;background:#B84206}
+  .lk-kk{top:8.5em;width:1.5em;height:1.3em;border-radius:.3em .3em .8em .8em;background:#B84206}
+  .lk-kk.a{left:3em}.lk-kk.b{right:3em}
+  .lk-mt{left:4.1em;top:3.55em;width:3.8em;height:1.3em;animation:lkMt 3.4s infinite}
+  .lk-mt i{top:0;width:.95em;height:1.3em;border-radius:50%;background:#2A1B14}
+  .lk-mt i::after{content:'';position:absolute;left:.18em;top:.2em;width:.36em;height:.36em;border-radius:50%;background:#fff}
+  .lk-mt i+i{right:0}
+  .lk-pp{top:4.95em;width:1em;height:.62em;border-radius:50%;background:#FF9E8A;opacity:.75}
+  .lk-pp.a{left:3.15em}.lk-pp.b{right:3.15em}
+  .lk-ml{left:5.4em;top:4.75em;width:1.2em;height:.85em;border-radius:.2em .2em 1em 1em;background:#7E2A12;overflow:hidden}
+  .lk-ml::after{content:'';position:absolute;left:.25em;top:.42em;width:.7em;height:.6em;border-radius:50%;background:#FF7B6B}
+  .lk-tg{top:4.4em;width:.95em;height:2.7em;border-radius:1em;background:#E8590C}
+  .lk-tg.a{left:1.35em;transform-origin:50% 90%;animation:lkTa 1.15s infinite}
+  .lk-tg.b{right:1.35em;transform-origin:50% 90%;animation:lkTb .575s ease-in-out infinite alternate}
+  .lk-bt{width:1.1em;height:1.1em;opacity:0;background:#FFB020;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:lkBt 2.3s infinite}
+  .lk-bt.a{left:.2em;top:1.6em}.lk-bt.b{right:.1em;top:.5em;font-size:1.35em;background:#5AA9FF;animation-delay:.75s}.lk-bt.c{left:1.5em;top:-.6em;font-size:.8em;background:#FF7B6B;animation-delay:1.5s}
+  @keyframes lkBd{0%,100%{transform:scale(1.07,.9);animation-timing-function:cubic-bezier(.2,.7,.4,1)}16%{transform:translateY(-.5em) scale(.96,1.06);animation-timing-function:cubic-bezier(.2,.6,.4,1)}48%{transform:translateY(-2.1em) scale(1);animation-timing-function:cubic-bezier(.6,0,.8,.4)}84%{transform:translateY(0) scale(.98,1.03)}}
+  @keyframes lkBy{0%,100%{transform:scale(1.08);opacity:.24}48%{transform:scale(.62);opacity:.1}84%{transform:scale(1);opacity:.22}}
+  @keyframes lkMt{0%,44%,50%,90%,96%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.08)}}
+  @keyframes lkTa{0%,100%{transform:rotate(-28deg)}48%{transform:rotate(-62deg)}}
+  @keyframes lkTb{from{transform:rotate(18deg)}to{transform:rotate(58deg)}}
+  @keyframes lkBt{0%,100%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1) rotate(40deg)}70%{opacity:0;transform:scale(.3) rotate(90deg)}}
+  @media (prefers-reduced-motion:reduce){.lk *{animation:none}.lk-bt{opacity:1}}
 
   #gagal { display: none; text-align: center; padding: 0 28px }
   #gagal a { color: var(--brand); font-weight: 700 }
@@ -247,20 +185,10 @@ try {
 </script>
 
 <div id="muat">
-  <div class="logo">
-    <svg viewBox="0 0 48 48" width="58" height="58" aria-hidden="true">
-      <path d="M6 40V20l10-7 10 7v20" fill="none" stroke="currentColor"
-        stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M26 40V14l8-5 8 5v26" fill="none" stroke="currentColor"
-        stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M12 40v-9h8v9M32 40v-7h6v7" fill="none" stroke="currentColor"
-        stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M3 40h42" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-    </svg>
-  </div>
-  <b>ELS.ID Purwokerto</b>
-  <span id="pesan">Menyiapkan layar…</span>
-  <div class="bar"><i></i></div>
+  <div class="lk" aria-hidden="true"><i class="lk-by"></i><div class="lk-bd"><i class="lk-kk a"></i><i class="lk-kk b"></i><i class="lk-tg a"></i><i class="lk-tg b"></i><i class="lk-ly"></i><i class="lk-al"></i><div class="lk-mt"><i></i><i></i></div><i class="lk-pp a"></i><i class="lk-pp b"></i><i class="lk-ml"></i></div><i class="lk-bt a"></i><i class="lk-bt b"></i><i class="lk-bt c"></i></div>
+  <b id="sapa">Halo!</b>
+  <span id="pesan">Sebentar, ya. Hampir siap.</span>
+  <small>ELS.ID Purwokerto</small>
 
   <div id="gagal">
     <p style="color:#71798A;font-size:13px;line-height:1.5">
@@ -270,47 +198,17 @@ try {
     <p id="alasan" style="color:#C62828;font-size:12px;line-height:1.5"></p>
     <a id="buka-langsung" href="#" target="_blank">Buka lewat browser</a>
   </div>
-  <div id="rangka" aria-hidden="true"></div>
 </div>
 
 <script>
-/*
- * Kerangkanya dari nama menu yang dititipkan aplikasi terakhir kali dibuka
- * (els_kerangka). Belum pernah dibuka, sudah keluar, atau isinya rusak:
- * layar muat biasa. Hanya tulisan, dipasang sebagai teks.
- */
-try {
-  (function () {
-    if (!localStorage.getItem('els_token')) return;
-    var k = JSON.parse(localStorage.getItem('els_kerangka') || 'null');
-    if (!k || !k.m || !k.m.length || !k.b) return;
-
-    var el = function (induk, jenis, kelas, teks) {
-      var e = document.createElement(jenis);
-      if (kelas) e.className = kelas;
-      if (teks) e.textContent = teks;
-      induk.appendChild(e);
-      return e;
-    };
-    var butir = function (induk, kelas, daftar) {
-      daftar.forEach(function (t, i) {
-        var e = el(induk, 'div', kelas + (i ? '' : ' on'));
-        el(e, 'i'); el(e, 'div', '', String(t));
-      });
-    };
-
-    var w = document.getElementById('rangka');
-    var sisi = el(w, 'div', 'sisi'), toko = el(sisi, 'div', 'toko');
-    el(toko, 'b', '', k.n); el(toko, 'div', '', k.c);
-    butir(sisi, 'm', k.m);
-    var isi = el(w, 'div', 'isi'), atas = el(isi, 'div', 'atas');
-    el(atas, 'b', '', 'Beranda'); el(atas, 'u', '', k.i); el(atas, 'span', '', k.r);
-    var kartu = el(isi, 'div', 'kartu');
-    el(kartu, 'i'); el(kartu, 'i');
-    butir(el(isi, 'div', 'bawah'), 't', k.b.concat('Menu'));
-    document.getElementById('muat').classList.add('rangka');
-  })();
-} catch (e) {}
+/* Nama depan dititipkan aplikasinya, dan dibuang saat keluar. Dipasang sebagai teks. */
+(function () {
+  var jam = new Date().getHours(), nama = '';
+  try { nama = String(JSON.parse(localStorage.getItem('els_kerangka')).p || ''); } catch (e) {}
+  if (nama) document.getElementById('sapa').textContent = 'Halo, ' + nama + '!';
+  document.getElementById('pesan').textContent = 'Selamat ' +
+    (jam >= 4 && jam < 11 ? 'pagi' : jam >= 11 && jam < 15 ? 'siang' : jam >= 15 && jam < 18 ? 'sore' : 'malam') + '. Hampir siap.';
+})();
 </script>
 
 <div id="kam" role="dialog" aria-label="Kamera SN" hidden>
@@ -349,7 +247,6 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
 
   if (ALAMAT.indexOf('GANTI_DENGAN') === 0) {
     pesan.textContent = 'Alamat aplikasi belum diisi di index.html';
-    document.querySelector('.bar').style.display = 'none';
     return;
   }
 
@@ -386,6 +283,9 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
    * pernah menutupi aplikasi selamanya.
    */
   setTimeout(singkirkanMuat, 12000);
+
+  // Google sedang lambat: kalimatnya berganti, supaya tidak dikira macet
+  setTimeout(function () { pesan.textContent = 'Masih menyambungkan. Sebentar lagi, ya.'; }, 6000);
 
   // Kalau lebih dari 20 detik belum tampil juga, beri jalan keluar
   setTimeout(function () {
