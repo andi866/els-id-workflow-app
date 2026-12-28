@@ -19,30 +19,28 @@
  * Tanpa itu, HP yang sudah memasang tetap memakai halaman lama
  * yang tersimpan — dan perbaikan apa pun di sini tidak terasa.
  */
-var VERSI = 'els-workflow-v12';
+var VERSI = 'els-workflow-v13';
 
 /*
- * Halaman pembungkusnya TIDAK ikut disimpan.
+ * (28 Des) Halaman pembungkusnya dijawab dari simpanan, supaya
+ * kerangka aplikasinya tampil seketika.
  *
- * Yang disimpan cuma ikon dan keterangan aplikasi — keduanya
- * jarang berubah. Halamannya sendiri selalu diambil baru.
+ * Yang baru selalu diambil di belakang setiap kali dibuka. Jadi
+ * kalau halamannya diperbaiki, HP memakainya paling lambat pada
+ * pembukaan berikutnya, tidak menunggu nomor versi di atas.
  *
- * Alasannya: tiap kali halaman itu diperbaiki, HP yang sudah
- * memasang tetap memakai salinan lamanya sampai entah kapan. Yang
- * terjadi kemarin persis itu — perbaikan sidik jari sudah
- * diunggah, tapi yang jalan masih versi sebelumnya.
- *
- * Halaman ini kecil, jadi mengambilnya tiap kali hampir tidak
- * terasa. Yang berat isi aplikasinya, dan itu memang tidak pernah
- * disimpan di sini.
+ * Isi aplikasinya tetap tidak pernah disimpan di sini.
  */
-var BERKAS = ['./manifest.json', './icon-192.png', './icon-512.png'];
+var HALAMAN = './index.html';
+var BERKAS = [HALAMAN, './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(
     caches.open(VERSI).then(function (c) {
-      return c.addAll(BERKAS).catch(function () {});
+      return c.addAll(BERKAS.map(function (b) {
+        return new Request(b, { cache: 'reload' });
+      })).catch(function () {});
     })
   );
 });
@@ -69,19 +67,16 @@ self.addEventListener('fetch', function (e) {
    */
   if (url.origin !== self.location.origin) return;
 
-  /*
-   * Halaman pembungkus selalu diambil baru; sisanya boleh dari
-   * simpanan.
-   */
-  var halaman = e.request.mode === 'navigate' ||
-                /index\.html$|\/$/.test(url.pathname);
-
-  if (halaman) {
-    e.respondWith(
-      fetch(e.request).catch(function () {
-        return caches.match(e.request);
-      })
-    );
+  /* Halaman pembungkus: simpanan dulu, yang baru menyusul di belakang */
+  if (/index\.html$|\/$/.test(url.pathname)) {
+    var baru = fetch(HALAMAN, { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok || r.redirected) return r;
+      var salin = r.clone();
+      return caches.open(VERSI).then(function (c) { return c.put(HALAMAN, salin); })
+        .then(function () { return r; }, function () { return r; });
+    });
+    e.waitUntil(baru.catch(function () {}));
+    e.respondWith(caches.match(HALAMAN).then(function (ada) { return ada || baru; }));
     return;
   }
 

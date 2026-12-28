@@ -30,6 +30,10 @@
 <meta name="apple-mobile-web-app-title" content="ELS.ID">
 <meta name="mobile-web-app-capable" content="yes">
 
+<!-- Sambungan ke Google dibuka lebih dulu, sebelum alamatnya diminta -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -105,6 +109,72 @@
     0%   { transform: translateX(-100%) }
     100% { transform: translateX(240%) }
   }
+
+  /*
+   * Kerangka aplikasi (28 Des): menu orangnya langsung tampil selagi
+   * Google menyiapkan isinya. Ukurannya mengikuti aplikasinya supaya
+   * tidak bergeser saat isinya datang.
+   */
+  #muat.rangka { display: block; background: linear-gradient(155deg, #FFE3C4 0%, #FFF7EE 28%, #F8FBFF 58%, #DCEAFF 100%) }
+  #muat.rangka > .logo, #muat.rangka > b, #muat.rangka > .bar { display: none }
+  #muat.rangka > #pesan {
+    position: absolute; left: 50%; bottom: calc(84px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+    background: #fff; border-radius: 99px; padding: 8px 16px; box-shadow: 0 4px 16px rgba(20, 30, 50, .12); white-space: nowrap;
+  }
+  #muat.rangka > #gagal {
+    position: absolute; left: 16px; right: 16px; top: 34%; background: #fff; border-radius: 18px; padding: 16px 20px;
+    box-shadow: 0 8px 30px rgba(20, 30, 50, .18);
+  }
+  #rangka { display: none; height: 100% }
+  .rangka #rangka { display: flex }
+  #rangka .sisi {
+    width: 248px; box-sizing: border-box; border-right: 1px solid #E4E7EC; padding: 16px 10px; overflow: hidden;
+    background: linear-gradient(180deg, #fff 0%, #FFF9F2 55%, #FFECD6 100%);
+  }
+  #rangka .toko { padding: 0 6px 40px 51px; position: relative; min-height: 36px; font-size: 11px; color: #71798A }
+  #rangka .toko::before { content: ''; position: absolute; left: 6px; top: 0; width: 34px; height: 34px; border-radius: 10px; background: linear-gradient(#FF9A52, #E8590C) }
+  #rangka .toko b { display: block; font-size: 14.5px; color: #1A1D23 }
+  #rangka .m { height: 42px; display: flex; align-items: center; gap: 11px; padding: 0 12px; margin-bottom: 2px; font-size: 13.5px; color: #5A6372; border-radius: 11px; white-space: nowrap }
+  #rangka .m i { flex: 0 0 28px; height: 28px; border-radius: 8px; background: #E3E6EC }
+  #rangka .m.on { background: #FFF1E8; color: #C44A08; font-weight: 650 }
+  #rangka .m.on i, #rangka .t.on i { background: linear-gradient(#FF9A52, #E8590C) }
+  #rangka .isi { flex: 1; min-width: 0; display: flex; flex-direction: column }
+  #rangka .atas {
+    flex: 0 0 auto; min-height: 60px; padding: env(safe-area-inset-top) 24px 0; display: flex; align-items: center; gap: 10px;
+    background: rgba(255, 255, 255, .76); border-bottom: 1px solid #E4E7EC; box-sizing: border-box;
+  }
+  #rangka .atas b { flex: 1; font-size: 16.5px; font-weight: 700 }
+  #rangka .atas u { width: 28px; height: 28px; border-radius: 99px; background: linear-gradient(#FF9A52, #E8590C); color: #fff; font-size: 13px; font-weight: 800; text-decoration: none; display: grid; place-content: center }
+  #rangka .atas span { font-size: 13px; font-weight: 600; color: #434A56 }
+  #rangka .kartu { flex: 1; padding: 24px; display: flex; flex-direction: column; gap: 16px; overflow: hidden }
+  #rangka .kartu i { display: block; border-radius: 22px; background: rgba(255, 255, 255, .8); animation: napas 1.2s ease-in-out infinite alternate }
+  #rangka .kartu i:first-child { height: 228px } #rangka .kartu i { height: 190px }
+  @keyframes napas { from { opacity: 1 } to { opacity: .55 } }
+  #rangka .bawah { display: none }
+  @media (max-width: 760px) {
+    #rangka .sisi, #rangka .atas span { display: none }
+    #rangka .atas { padding: env(safe-area-inset-top) 19px 0 16px; min-height: calc(60px + env(safe-area-inset-top)) }
+    #rangka .kartu { padding: 12px }
+    #rangka .kartu i:first-child { height: 356px }
+    #rangka .bawah {
+      display: flex; background: rgba(255, 255, 255, .76); border-top: 1px solid #E4E7EC; min-height: 64px;
+      padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box;
+    }
+    #rangka .t { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding-top: 7px; font-size: 10.5px; font-weight: 600; color: #71798A }
+    #rangka .t i { width: 30px; height: 30px; border-radius: 9px; background: #DDE1E8 }
+    #rangka .t.on { color: #E8590C }
+  }
+  .gelap #muat.rangka { background: linear-gradient(155deg, #2C2320 0%, #171D2B 32%, #131A28 60%, #14294A 100%) }
+  .gelap #rangka .sisi { background: linear-gradient(180deg, #182031 0%, #1A2030 60%, #30251F 100%) }
+  .gelap #rangka .sisi, .gelap #rangka .atas, .gelap #rangka .bawah { border-color: #2B3850 }
+  .gelap #rangka .atas, .gelap #rangka .bawah { background: rgba(24, 32, 49, .8) }
+  .gelap #rangka .kartu i { background: rgba(38, 48, 70, .8) }
+  .gelap #rangka .m, .gelap #rangka .t, .gelap #rangka .atas span { color: #B9C5DC }
+  .gelap #rangka .m:not(.on) i, .gelap #rangka .t:not(.on) i { background: #2B3850 }
+  .gelap #rangka .toko b { color: #F3F6FC }
+  .gelap #rangka .m.on { background: #3A2A22; color: #FFB07A }
+  .gelap #rangka .t.on { color: #FF9A52 }
+  .gelap #muat.rangka > #pesan, .gelap #muat.rangka > #gagal { background: #1E2738 }
 
   #gagal { display: none; text-align: center; padding: 0 28px }
   #gagal a { color: var(--brand); font-weight: 700 }
@@ -200,7 +270,48 @@ try {
     <p id="alasan" style="color:#C62828;font-size:12px;line-height:1.5"></p>
     <a id="buka-langsung" href="#" target="_blank">Buka lewat browser</a>
   </div>
+  <div id="rangka" aria-hidden="true"></div>
 </div>
+
+<script>
+/*
+ * Kerangkanya dari nama menu yang dititipkan aplikasi terakhir kali dibuka
+ * (els_kerangka). Belum pernah dibuka, sudah keluar, atau isinya rusak:
+ * layar muat biasa. Hanya tulisan, dipasang sebagai teks.
+ */
+try {
+  (function () {
+    if (!localStorage.getItem('els_token')) return;
+    var k = JSON.parse(localStorage.getItem('els_kerangka') || 'null');
+    if (!k || !k.m || !k.m.length || !k.b) return;
+
+    var el = function (induk, jenis, kelas, teks) {
+      var e = document.createElement(jenis);
+      if (kelas) e.className = kelas;
+      if (teks) e.textContent = teks;
+      induk.appendChild(e);
+      return e;
+    };
+    var butir = function (induk, kelas, daftar) {
+      daftar.forEach(function (t, i) {
+        var e = el(induk, 'div', kelas + (i ? '' : ' on'));
+        el(e, 'i'); el(e, 'div', '', String(t));
+      });
+    };
+
+    var w = document.getElementById('rangka');
+    var sisi = el(w, 'div', 'sisi'), toko = el(sisi, 'div', 'toko');
+    el(toko, 'b', '', k.n); el(toko, 'div', '', k.c);
+    butir(sisi, 'm', k.m);
+    var isi = el(w, 'div', 'isi'), atas = el(isi, 'div', 'atas');
+    el(atas, 'b', '', 'Beranda'); el(atas, 'u', '', k.i); el(atas, 'span', '', k.r);
+    var kartu = el(isi, 'div', 'kartu');
+    el(kartu, 'i'); el(kartu, 'i');
+    butir(el(isi, 'div', 'bawah'), 't', k.b.concat('Menu'));
+    document.getElementById('muat').classList.add('rangka');
+  })();
+} catch (e) {}
+</script>
 
 <div id="kam" role="dialog" aria-label="Kamera SN" hidden>
   <header>
