@@ -58,18 +58,20 @@
   }
 
   /*
-   * Layar pembuka (28 Des): tokoh laptop kecil dan sapaan, bukan lagi
-   * kerangka kosong. Gaya .lk sama dengan yang di dalam aplikasinya
-   * (Styles.html), supaya pergantiannya tidak terasa.
+   * Layar pembuka. (29 Des) Hanya tampil sekejap: aplikasinya dibuka dari
+   * simpanan perangkat. Tokoh bergeraknya dilepas, diganti ikon diam.
    */
   #muat {
     position: fixed; inset: 0; z-index: 10; box-sizing: border-box; padding: 24px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
     background: linear-gradient(155deg, #FFE3C4 0%, #FFF7EE 28%, #F8FBFF 58%, #DCEAFF 100%);
-    transition: opacity .25s ease;
+    transition: opacity .15s ease;
   }
   #muat.pergi { opacity: 0; pointer-events: none }
-  #muat .lk { font-size: 13px; margin-bottom: 14px }
+  #muat img { width: 84px; height: 84px; border-radius: 22px; margin-bottom: 14px }
+  #muat > i { width: 96px; height: 4px; margin-top: 14px; border-radius: 4px; background: var(--brand); animation: denyut .7s ease-in-out infinite alternate }
+  @keyframes denyut { to { opacity: .35 } }
+  @media (prefers-reduced-motion: reduce) { #muat > i { animation: none } }
   #muat > b { font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: #1A1D23; max-width: 100%; overflow-wrap: anywhere }
   #pesan { font-size: 14px; color: #5F6878 }
   #muat small { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 12.5px; font-weight: 650; color: #8A5A3A }
@@ -79,40 +81,9 @@
   .gelap #muat { background: linear-gradient(155deg, #2C2320 0%, #171D2B 32%, #131A28 60%, #14294A 100%) }
   .gelap #muat > b { color: #F3F6FC }
   .gelap #pesan, .gelap #muat small { color: #B9C5DC }
-  .gelap .lk-by { background: #000; opacity: .4 }
 
-  /* Tokoh laptop kecil (28 Des). Ukurannya mengikuti font-size, gerakannya
-     hanya transform dan opacity supaya tetap mulus di HP lama. */
-  .lk{position:relative;display:block;width:12em;height:11em;font-size:10px;line-height:0;flex:none}
-  .lk *{position:absolute;display:block;box-sizing:border-box}
-  .lk-by{left:2.6em;bottom:0;width:6.8em;height:1em;border-radius:50%;background:#7A3A12;opacity:.2;animation:lkBy 1.15s infinite}
-  .lk-bd{inset:0 0 .5em;transform-origin:50% 100%;animation:lkBd 1.15s infinite}
-  .lk-ly{left:2em;top:1.7em;width:8em;height:6em;border-radius:1.25em;background:linear-gradient(160deg,#FFA45C,#E8590C)}
-  .lk-ly::before{content:'';position:absolute;inset:.55em;border-radius:.8em;background:#FFF8F0}
-  .lk-al{left:.9em;top:7.35em;width:10.2em;height:1.35em;border-radius:.45em .45em 1em 1em;background:linear-gradient(#FFB77D,#D94E06)}
-  .lk-al::after{content:'';position:absolute;left:3.9em;top:0;width:2.4em;height:.42em;border-radius:0 0 .4em .4em;background:#B84206}
-  .lk-kk{top:8.5em;width:1.5em;height:1.3em;border-radius:.3em .3em .8em .8em;background:#B84206}
-  .lk-kk.a{left:3em}.lk-kk.b{right:3em}
-  .lk-mt{left:4.1em;top:3.55em;width:3.8em;height:1.3em;animation:lkMt 3.4s infinite}
-  .lk-mt i{top:0;width:.95em;height:1.3em;border-radius:50%;background:#2A1B14}
-  .lk-mt i::after{content:'';position:absolute;left:.18em;top:.2em;width:.36em;height:.36em;border-radius:50%;background:#fff}
-  .lk-mt i+i{right:0}
-  .lk-pp{top:4.95em;width:1em;height:.62em;border-radius:50%;background:#FF9E8A;opacity:.75}
-  .lk-pp.a{left:3.15em}.lk-pp.b{right:3.15em}
-  .lk-ml{left:5.4em;top:4.75em;width:1.2em;height:.85em;border-radius:.2em .2em 1em 1em;background:#7E2A12;overflow:hidden}
-  .lk-ml::after{content:'';position:absolute;left:.25em;top:.42em;width:.7em;height:.6em;border-radius:50%;background:#FF7B6B}
-  .lk-tg{top:4.4em;width:.95em;height:2.7em;border-radius:1em;background:#E8590C}
-  .lk-tg.a{left:1.35em;transform-origin:50% 90%;animation:lkTa 1.15s infinite}
-  .lk-tg.b{right:1.35em;transform-origin:50% 90%;animation:lkTb .575s ease-in-out infinite alternate}
-  .lk-bt{width:1.1em;height:1.1em;opacity:0;background:#FFB020;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:lkBt 2.3s infinite}
-  .lk-bt.a{left:.2em;top:1.6em}.lk-bt.b{right:.1em;top:.5em;font-size:1.35em;background:#5AA9FF;animation-delay:.75s}.lk-bt.c{left:1.5em;top:-.6em;font-size:.8em;background:#FF7B6B;animation-delay:1.5s}
-  @keyframes lkBd{0%,100%{transform:scale(1.07,.9);animation-timing-function:cubic-bezier(.2,.7,.4,1)}16%{transform:translateY(-.5em) scale(.96,1.06);animation-timing-function:cubic-bezier(.2,.6,.4,1)}48%{transform:translateY(-2.1em) scale(1);animation-timing-function:cubic-bezier(.6,0,.8,.4)}84%{transform:translateY(0) scale(.98,1.03)}}
-  @keyframes lkBy{0%,100%{transform:scale(1.08);opacity:.24}48%{transform:scale(.62);opacity:.1}84%{transform:scale(1);opacity:.22}}
-  @keyframes lkMt{0%,44%,50%,90%,96%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.08)}}
-  @keyframes lkTa{0%,100%{transform:rotate(-28deg)}48%{transform:rotate(-62deg)}}
-  @keyframes lkTb{from{transform:rotate(18deg)}to{transform:rotate(58deg)}}
-  @keyframes lkBt{0%,100%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1) rotate(40deg)}70%{opacity:0;transform:scale(.3) rotate(90deg)}}
-  @media (prefers-reduced-motion:reduce){.lk *{animation:none}.lk-bt{opacity:1}}
+  /* Penghubung ke Google, tidak terlihat */
+  #jembatan { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none }
 
   #gagal { display: none; text-align: center; padding: 0 28px }
   #gagal a { color: var(--brand); font-weight: 700 }
@@ -185,9 +156,10 @@ try {
 </script>
 
 <div id="muat">
-  <div class="lk" aria-hidden="true"><i class="lk-by"></i><div class="lk-bd"><i class="lk-kk a"></i><i class="lk-kk b"></i><i class="lk-tg a"></i><i class="lk-tg b"></i><i class="lk-ly"></i><i class="lk-al"></i><div class="lk-mt"><i></i><i></i></div><i class="lk-pp a"></i><i class="lk-pp b"></i><i class="lk-ml"></i></div><i class="lk-bt a"></i><i class="lk-bt b"></i><i class="lk-bt c"></i></div>
+  <img src="icon-192.png" alt="">
   <b id="sapa">Halo!</b>
-  <span id="pesan">Sebentar, ya. Hampir siap.</span>
+  <span id="pesan">Sebentar, ya.</span>
+  <i></i>
   <small>ELS.ID Purwokerto</small>
 
   <div id="gagal">
@@ -207,7 +179,7 @@ try {
   try { nama = String(JSON.parse(localStorage.getItem('els_kerangka')).p || ''); } catch (e) {}
   if (nama) document.getElementById('sapa').textContent = 'Halo, ' + nama + '!';
   document.getElementById('pesan').textContent = 'Selamat ' +
-    (jam >= 4 && jam < 11 ? 'pagi' : jam >= 11 && jam < 15 ? 'siang' : jam >= 15 && jam < 18 ? 'sore' : 'malam') + '. Hampir siap.';
+    (jam >= 4 && jam < 11 ? 'pagi' : jam >= 11 && jam < 15 ? 'siang' : jam >= 15 && jam < 18 ? 'sore' : 'malam') + '.';
 })();
 </script>
 
@@ -222,7 +194,7 @@ try {
 </div>
 
 <iframe id="app" title="ELS.ID Workflow"
-        allow="clipboard-write; autoplay"></iframe>
+        allow="clipboard-write *; autoplay *"></iframe>
 
 <script>
 /* ============================================================
@@ -250,8 +222,198 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
     return;
   }
 
-  bingkai.src = ALAMAT;
-  bingkai.addEventListener('load', function () { bingkai.dataset.siap = '1'; });
+  /* ============================================================
+     APLIKASI DIBUKA DARI PERANGKAT (29 Des)
+
+     Dulu setiap dibuka, seluruh halaman aplikasi diunduh lagi dari
+     Google: 3 sampai 5 detik. Sekarang halamannya disimpan di sini
+     (Cache "els-app") dan langsung ditampilkan. Google hanya dibuka
+     sebagai penghubung data, di bingkai kecil yang tidak terlihat.
+
+     - Yang disimpan hanya kodenya, tidak ada data pesanan di dalamnya.
+     - Aplikasinya berjalan di bingkai tertutup (sandbox, tanpa
+       allow-same-origin): tidak bisa membaca simpanan halaman ini,
+       persis seperti saat dibuka dari Google.
+     - Ada kode baru: diambil di belakang, lalu aplikasinya diberi tahu.
+     - Kalau gagal tampil dalam 6 detik: simpanannya dibuang dan
+       aplikasinya dibuka dari Google seperti dulu.
+     ============================================================ */
+  var TANDA = 'elsk_tanda', MATI = 'elsk_mati', ISI = './aplikasi';
+  var tampil = false;                      // layar pertama aplikasinya sudah tergambar
+
+  function ingat(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k) || '';
+      if (v === '') localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch (e) {}
+    return '';
+  }
+
+  /* Dipasang di depan kode aplikasinya: google.script.run diteruskan ke sini */
+  function penerus() {
+    var n = 0, tunggu = {};
+    window.addEventListener('message', function (e) {
+      var d = e.data;
+      if (e.source !== window.top || !d || d.els !== 'rpc-jawab' || !tunggu[d.n]) return;
+      var x = tunggu[d.n];
+      delete tunggu[d.n];
+      if (d.ok) { if (x.ya) x.ya(d.v); } else if (x.tidak) x.tidak(new Error(d.v));
+    });
+    var buat = function (ya, tidak) {
+      return new Proxy({}, { get: function (_, k) {
+        if (k === 'withSuccessHandler') return function (f) { return buat(f, tidak); };
+        if (k === 'withFailureHandler') return function (f) { return buat(ya, f); };
+        return function (p) {
+          tunggu[++n] = { ya: ya, tidak: tidak };
+          window.top.postMessage({ els: 'rpc', n: n, f: String(k), p: p }, '*');
+        };
+      } });
+    };
+    window.google = { script: { run: buat() } };
+  }
+
+  function bingkaiBaru() {
+    var b = document.createElement('iframe');
+    b.id = 'app';
+    b.title = 'ELS.ID Workflow';
+    b.allow = 'clipboard-write *; autoplay *';
+    b.addEventListener('load', function () { if (b === bingkai) b.dataset.siap = '1'; });
+    return b;
+  }
+  function gantiBingkai(b) {
+    var lama = bingkai;
+    bingkai = b;
+    lama.parentNode.replaceChild(b, lama);
+  }
+
+  function dariGoogle(baru) {
+    Kilat.nyala = false;
+    var b = bingkaiBaru();
+    b.src = ALAMAT;
+    gantiBingkai(b);
+    if (baru) Jembatan.lepas();
+  }
+
+  var Kilat = {
+    nyala: false, pakai: '',               // pakai = tanda kode yang sedang tampil
+
+    simpanan: function () {
+      if (!window.caches || !ingat(TANDA) || Date.now() - Number(ingat(MATI) || 0) < 86400000) return Promise.resolve('');
+      return caches.open('els-app').then(function (c) { return c.match(ISI); })
+        .then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; })
+        .then(function (html) { if (!html) ingat(TANDA, ''); return html; });      // simpanannya hilang: disiapkan lagi nanti
+    },
+
+    pasang: function (html) {
+      var b = bingkaiBaru();
+      b.setAttribute('sandbox', 'allow-scripts allow-forms allow-modals allow-popups ' +
+        'allow-popups-to-escape-sandbox allow-downloads allow-top-navigation-by-user-activation');
+      b.srcdoc = html.replace('<head>', '<head><script>(' + penerus + ')()<\/script>');
+      Kilat.nyala = true;
+      Kilat.pakai = ingat(TANDA);
+      gantiBingkai(b);
+    },
+
+    buang: function () {
+      ingat(TANDA, '');
+      try { caches.delete('els-app'); } catch (e) {}
+    },
+
+    /** Mencocokkan kode yang tersimpan dengan yang di server; true kalau ada yang lebih baru dari yang tampil */
+    cocokkan: function (tanda) {
+      if (tanda === '') { Kilat.buang(); return Promise.resolve(false); }      // dimatikan dari Pengaturan
+      if (tanda && tanda === ingat(TANDA)) return Promise.resolve(tanda !== Kilat.pakai);
+      if (!window.caches) return Promise.resolve(false);
+      return Jembatan.minta('apiKodeApp', { punya: ingat(TANDA) }).then(function (raw) {
+        var r = JSON.parse(raw), d = r.ok && r.data;
+        if (!d) throw new Error(r.message);
+        if (!d.html) return !!d.tanda && d.tanda !== Kilat.pakai;      // sudah tersimpan dari tab lain
+        if (d.html.indexOf('App.start()') < 0) throw new Error('isi tidak utuh');
+        return caches.open('els-app').then(function (c) {
+          return c.put(ISI, new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+        }).then(function () { ingat(TANDA, d.tanda); return true; });
+      });
+    }
+  };
+
+  /* Bingkai kecil milik Google: hanya di sana fungsi server bisa dipanggil */
+  var Jembatan = {
+    el: null, jendela: null, asal: '', siap: false, no: 0, jalan: {}, antre: [], coba: null,
+
+    buka: function () {
+      var J = Jembatan;
+      J.lepas();
+      J.el = document.createElement('iframe');
+      J.el.id = 'jembatan';
+      J.el.title = 'Penghubung';
+      J.el.setAttribute('aria-hidden', 'true');
+      J.el.tabIndex = -1;
+      J.el.src = ALAMAT + '?jembatan=1';
+      document.body.appendChild(J.el);
+      // Google kadang menggantung halamannya: dibuka ulang, yang belum terkirim tetap menunggu
+      J.coba = setTimeout(function () { if (!J.siap) J.buka(); }, 9000);
+    },
+
+    lepas: function () {
+      var J = Jembatan;
+      clearTimeout(J.coba);
+      if (J.el) J.el.remove();
+      J.el = J.jendela = null;
+      J.siap = false;
+    },
+
+    terima: function (e, d) {
+      var J = Jembatan;
+      if (d.els === 'jembatan') {
+        clearTimeout(J.coba);
+        J.jendela = e.source; J.asal = e.origin; J.siap = true;
+        J.antre.splice(0).forEach(J.kirim);
+        Kilat.cocokkan(d.tanda).then(function (baru) {
+          if (Kilat.nyala) { if (baru) kirim({ els: 'kode-siap' }); }
+          else J.lepas();                                    // hanya menyiapkan untuk pembukaan berikutnya
+        }).catch(function () { if (!Kilat.nyala) J.lepas(); });
+        return;
+      }
+      if (d.els !== 'rpc-jawab' || !J.jalan[d.n]) return;
+      var x = J.jalan[d.n];
+      delete J.jalan[d.n];
+      x.jawab(d.ok, d.v);
+    },
+
+    panggil: function (f, p, jawab) {
+      var J = Jembatan, x = { n: ++J.no, f: f, p: p, jawab: jawab };
+      if (J.siap) return J.kirim(x);
+      J.antre.push(x);
+      setTimeout(function () {
+        var i = J.antre.indexOf(x);
+        if (i < 0) return;
+        J.antre.splice(i, 1);                                // belum pernah terkirim, jadi aman diulang
+        jawab(false, 'Belum tersambung ke server. Cek internet, lalu coba lagi.');
+      }, 30000);
+    },
+    kirim: function (x) {
+      var J = Jembatan;
+      J.jalan[x.n] = x;
+      J.jendela.postMessage({ els: 'rpc', n: x.n, f: x.f, p: x.p }, J.asal);
+    },
+    minta: function (f, p) {
+      return new Promise(function (ya, tidak) {
+        Jembatan.panggil(f, p, function (ok, v) { if (ok) ya(v); else tidak(new Error(v)); });
+      });
+    }
+  };
+
+  Kilat.simpanan().then(function (html) {
+    if (!html) return dariGoogle();
+    Jembatan.buka();
+    Kilat.pasang(html);
+    setTimeout(function () {
+      if (tampil) return;
+      ingat(MATI, String(Date.now()));
+      Kilat.buang();
+      dariGoogle(true);
+    }, 6000);
+  });
 
   /*
    * Layar muat disingkirkan setelah isinya tampil.
@@ -329,9 +491,9 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
      Hanya aplikasi di dalam bingkai kita yang dilayani: halaman lain
      yang membuka alamat ini tidak bisa meminta simpanannya.
      ============================================================ */
-  function dariAplikasi(w) {
-    for (var i = 0; w && i < 5; i++) {
-      if (w === bingkai.contentWindow) return true;
+  function dariBingkai(w, b) {
+    for (var i = 0; b && w && i < 5; i++) {
+      if (w === b.contentWindow) return true;
       if (w === w.parent) return false;
       w = w.parent;
     }
@@ -344,14 +506,29 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
       var k = localStorage.key(i);
       if (k && k.indexOf('els_') === 0) isi[k] = localStorage.getItem(k);
     }
-    return { els: 'data', data: isi, sidik: bisaHp, kamera: Kamera.bisa };
+    return { els: 'data', data: isi, sidik: bisaHp, kamera: Kamera.bisa, kilat: Kilat.nyala };
   }
   window.addEventListener('message', function (e) {
     var d = e.data;
-    if (!d || !d.els || !dariAplikasi(e.source)) return;
+    if (!d || !d.els) return;
+    if (dariBingkai(e.source, Jembatan.el)) return Jembatan.terima(e, d);
+    if (!dariBingkai(e.source, bingkai)) return;
 
     // Aplikasi sudah menggambar layar pertamanya
-    if (d.els === 'siap') { singkirkanMuat(); return; }
+    if (d.els === 'siap') {
+      singkirkanMuat();
+      // Dibuka dari Google: kodenya disimpan untuk pembukaan berikutnya, sesudah orangnya mulai bekerja
+      if (!tampil && !Kilat.nyala && window.caches) setTimeout(function () { if (!Kilat.nyala) Jembatan.buka(); }, 7000);
+      tampil = true;
+      return;
+    }
+    if (d.els === 'rpc') {
+      var dari = e.source;
+      Jembatan.panggil(d.f, d.p, function (ok, v) {
+        try { dari.postMessage({ els: 'rpc-jawab', n: d.n, ok: ok, v: v }, '*'); } catch (er) {}
+      });
+      return;
+    }
 
     // Diingat supaya jawabannya sampai ke lapisan yang benar
     penanya = e.source;
@@ -365,6 +542,16 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
 
       if (d.els === 'simpan' && d.k) { localStorage.setItem(d.k, d.v); return; }
       if (d.els === 'hapus' && d.k) { localStorage.removeItem(d.k); return; }
+
+      if (d.els === 'kode-cari') {
+        Kilat.cocokkan().then(function (ada) { kirim({ els: ada ? 'kode-siap' : 'kode-gagal' }); },
+          function () { kirim({ els: 'kode-gagal' }); });
+        return;
+      }
+      if (d.els === 'muat-ulang') {
+        Kilat.simpanan().then(function (html) { if (html) Kilat.pasang(html); else location.reload(); });
+        return;
+      }
 
       if (HP[d.els]) HP[d.els](d);
     } catch (err) {}
