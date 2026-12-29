@@ -57,10 +57,8 @@
     height: 100%;
   }
 
-  /*
-   * Layar pembuka. (29 Des) Hanya tampil sekejap: aplikasinya dibuka dari
-   * simpanan perangkat. Tokoh bergeraknya dilepas, diganti ikon diam.
-   */
+  /* Layar pembuka: tokoh laptop kecil dan sapaan. Gaya .lk sama dengan
+     yang di dalam aplikasinya (Styles.html). */
   #muat {
     position: fixed; inset: 0; z-index: 10; box-sizing: border-box; padding: 24px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
@@ -68,10 +66,7 @@
     transition: opacity .15s ease;
   }
   #muat.pergi { opacity: 0; pointer-events: none }
-  #muat img { width: 84px; height: 84px; border-radius: 22px; margin-bottom: 14px }
-  #muat > i { width: 96px; height: 4px; margin-top: 14px; border-radius: 4px; background: var(--brand); animation: denyut .7s ease-in-out infinite alternate }
-  @keyframes denyut { to { opacity: .35 } }
-  @media (prefers-reduced-motion: reduce) { #muat > i { animation: none } }
+  #muat .lk { font-size: 13px; margin-bottom: 14px }
   #muat > b { font-size: 24px; font-weight: 800; letter-spacing: -.03em; color: #1A1D23; max-width: 100%; overflow-wrap: anywhere }
   #pesan { font-size: 14px; color: #5F6878 }
   #muat small { position: absolute; left: 0; right: 0; bottom: calc(26px + env(safe-area-inset-bottom)); font-size: 12.5px; font-weight: 650; color: #8A5A3A }
@@ -81,6 +76,40 @@
   .gelap #muat { background: linear-gradient(155deg, #2C2320 0%, #171D2B 32%, #131A28 60%, #14294A 100%) }
   .gelap #muat > b { color: #F3F6FC }
   .gelap #pesan, .gelap #muat small { color: #B9C5DC }
+  .gelap .lk-by { background: #000; opacity: .4 }
+
+  /* Tokoh laptop kecil (28 Des). Ukurannya mengikuti font-size, gerakannya
+     hanya transform dan opacity supaya tetap mulus di HP lama. */
+  .lk{position:relative;display:block;width:12em;height:11em;font-size:10px;line-height:0;flex:none}
+  .lk *{position:absolute;display:block;box-sizing:border-box}
+  .lk-by{left:2.6em;bottom:0;width:6.8em;height:1em;border-radius:50%;background:#7A3A12;opacity:.2;animation:lkBy 1.15s infinite}
+  .lk-bd{inset:0 0 .5em;transform-origin:50% 100%;animation:lkBd 1.15s infinite}
+  .lk-ly{left:2em;top:1.7em;width:8em;height:6em;border-radius:1.25em;background:linear-gradient(160deg,#FFA45C,#E8590C)}
+  .lk-ly::before{content:'';position:absolute;inset:.55em;border-radius:.8em;background:#FFF8F0}
+  .lk-al{left:.9em;top:7.35em;width:10.2em;height:1.35em;border-radius:.45em .45em 1em 1em;background:linear-gradient(#FFB77D,#D94E06)}
+  .lk-al::after{content:'';position:absolute;left:3.9em;top:0;width:2.4em;height:.42em;border-radius:0 0 .4em .4em;background:#B84206}
+  .lk-kk{top:8.5em;width:1.5em;height:1.3em;border-radius:.3em .3em .8em .8em;background:#B84206}
+  .lk-kk.a{left:3em}.lk-kk.b{right:3em}
+  .lk-mt{left:4.1em;top:3.55em;width:3.8em;height:1.3em;animation:lkMt 3.4s infinite}
+  .lk-mt i{top:0;width:.95em;height:1.3em;border-radius:50%;background:#2A1B14}
+  .lk-mt i::after{content:'';position:absolute;left:.18em;top:.2em;width:.36em;height:.36em;border-radius:50%;background:#fff}
+  .lk-mt i+i{right:0}
+  .lk-pp{top:4.95em;width:1em;height:.62em;border-radius:50%;background:#FF9E8A;opacity:.75}
+  .lk-pp.a{left:3.15em}.lk-pp.b{right:3.15em}
+  .lk-ml{left:5.4em;top:4.75em;width:1.2em;height:.85em;border-radius:.2em .2em 1em 1em;background:#7E2A12;overflow:hidden}
+  .lk-ml::after{content:'';position:absolute;left:.25em;top:.42em;width:.7em;height:.6em;border-radius:50%;background:#FF7B6B}
+  .lk-tg{top:4.4em;width:.95em;height:2.7em;border-radius:1em;background:#E8590C}
+  .lk-tg.a{left:1.35em;transform-origin:50% 90%;animation:lkTa 1.15s infinite}
+  .lk-tg.b{right:1.35em;transform-origin:50% 90%;animation:lkTb .575s ease-in-out infinite alternate}
+  .lk-bt{width:1.1em;height:1.1em;opacity:0;background:#FFB020;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:lkBt 2.3s infinite}
+  .lk-bt.a{left:.2em;top:1.6em}.lk-bt.b{right:.1em;top:.5em;font-size:1.35em;background:#5AA9FF;animation-delay:.75s}.lk-bt.c{left:1.5em;top:-.6em;font-size:.8em;background:#FF7B6B;animation-delay:1.5s}
+  @keyframes lkBd{0%,100%{transform:scale(1.07,.9);animation-timing-function:cubic-bezier(.2,.7,.4,1)}16%{transform:translateY(-.5em) scale(.96,1.06);animation-timing-function:cubic-bezier(.2,.6,.4,1)}48%{transform:translateY(-2.1em) scale(1);animation-timing-function:cubic-bezier(.6,0,.8,.4)}84%{transform:translateY(0) scale(.98,1.03)}}
+  @keyframes lkBy{0%,100%{transform:scale(1.08);opacity:.24}48%{transform:scale(.62);opacity:.1}84%{transform:scale(1);opacity:.22}}
+  @keyframes lkMt{0%,44%,50%,90%,96%,100%{transform:scaleY(1)}47%,93%{transform:scaleY(.08)}}
+  @keyframes lkTa{0%,100%{transform:rotate(-28deg)}48%{transform:rotate(-62deg)}}
+  @keyframes lkTb{from{transform:rotate(18deg)}to{transform:rotate(58deg)}}
+  @keyframes lkBt{0%,100%{opacity:0;transform:scale(.2) rotate(0)}35%{opacity:1;transform:scale(1) rotate(40deg)}70%{opacity:0;transform:scale(.3) rotate(90deg)}}
+  @media (prefers-reduced-motion:reduce){.lk *{animation:none}.lk-bt{opacity:1}}
 
   /* Penghubung ke Google, tidak terlihat */
   #jembatan { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none }
@@ -156,10 +185,9 @@ try {
 </script>
 
 <div id="muat">
-  <img src="icon-192.png" alt="">
+  <div class="lk" aria-hidden="true"><i class="lk-by"></i><div class="lk-bd"><i class="lk-kk a"></i><i class="lk-kk b"></i><i class="lk-tg a"></i><i class="lk-tg b"></i><i class="lk-ly"></i><i class="lk-al"></i><div class="lk-mt"><i></i><i></i></div><i class="lk-pp a"></i><i class="lk-pp b"></i><i class="lk-ml"></i></div><i class="lk-bt a"></i><i class="lk-bt b"></i><i class="lk-bt c"></i></div>
   <b id="sapa">Halo!</b>
-  <span id="pesan">Sebentar, ya.</span>
-  <i></i>
+  <span id="pesan">Sebentar, ya. Hampir siap.</span>
   <small>ELS.ID Purwokerto</small>
 
   <div id="gagal">
