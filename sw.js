@@ -15,7 +15,7 @@
  * Tanpa itu, HP yang sudah memasang tetap memakai halaman lama
  * yang tersimpan — dan perbaikan apa pun di sini tidak terasa.
  */
-var VERSI = 'els-workflow-v17';
+var VERSI = 'els-workflow-v18';
 
 /*
  * (28 Des) Halaman pembungkusnya dijawab dari simpanan, supaya
@@ -28,7 +28,7 @@ var VERSI = 'els-workflow-v17';
  * Isi aplikasinya tetap tidak pernah disimpan di sini.
  */
 var HALAMAN = './index.html';
-var BERKAS = [HALAMAN, './manifest.json', './icon-192.png', './icon-512.png'];
+var BERKAS = [HALAMAN, './manifest.json', './ikon-jalur-192.png', './ikon-jalur-512.png'];
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
