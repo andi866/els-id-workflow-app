@@ -15,7 +15,7 @@
  * Tanpa itu, HP yang sudah memasang tetap memakai halaman lama
  * yang tersimpan — dan perbaikan apa pun di sini tidak terasa.
  */
-var VERSI = 'els-workflow-v20';
+var VERSI = 'els-workflow-v21';
 
 /*
  * (28 Des) Halaman pembungkusnya dijawab dari simpanan, supaya

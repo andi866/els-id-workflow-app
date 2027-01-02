@@ -580,7 +580,7 @@ try {
     var hari = {};
     for (var c in CAB) if (c !== RUMAH) hari[c] = localStorage.getItem(CAB[c].depan + 'els_token') ? ingat(CAB[c].depan + 'els_hari_tamu') : '';
     // Kunci sidik jari milik rumahnya: tidak dipakai saat bertamu
-    return { els: 'data', data: isi, sidik: bisaHp && KINI === RUMAH, kamera: Kamera.bisa, kilat: Kilat.nyala, rumah: RUMAH, hari: hari };
+    return { els: 'data', data: isi, sidik: bisaHp && KINI === RUMAH, kamera: Kamera.bisa, kilat: Kilat.nyala, rumah: RUMAH, hari: hari, lintas: true };
   }
 
   /** Mengganti cabang di tempat. izin, pesan, dan keluar dititipkan untuk dibaca aplikasi tujuannya */
@@ -613,21 +613,47 @@ try {
   function siapkan(d) {
     var c = CAB.hasOwnProperty(d.ke) && d.ke !== KINI && CAB[d.ke];
     if (!c || siapan[d.ke] || sebelum || !d.izin) return;
-    var J = siapan[d.ke] = buatJembatan(c.alamat), pemilik = localStorage.getItem(DEPAN + 'els_token');
+    var J = siapan[d.ke] = buatJembatan(c.alamat);
     var tutup = function () { if (siapan[d.ke] === J) delete siapan[d.ke]; J.lepas(); };
     setTimeout(tutup, 60000);
     J.buka();
-    J.minta('apiMasukIzin', { izin: String(d.izin), device: navigator.userAgent }).then(function (raw) {
+    tukarIzin(J, d).then(function () {
+      if (window.caches && J.tanda && J.tanda !== ingat(c.kilat + '_tanda')) return Kilat.unduh(J, d.ke);
+    }).then(tutup, tutup);
+  }
+  /** Izin ditukar dengan sesi cabang tujuan, disimpan untuk dipakai saat orangnya pindah ke sana */
+  function tukarIzin(J, d) {
+    var c = CAB[d.ke], pemilik = localStorage.getItem(DEPAN + 'els_token');
+    return J.minta('apiMasukIzin', { izin: String(d.izin), device: navigator.userAgent }).then(function (raw) {
       var r = JSON.parse(raw);
+      if (!r.ok) throw new Error(r.message);
       // Sudah pindah sendiri atau sudah keluar selama ditunggu: tidak dipakai
-      if (!r.ok || KINI === d.ke || localStorage.getItem(DEPAN + 'els_token') !== pemilik) throw new Error('batal');
+      if (KINI === d.ke || localStorage.getItem(DEPAN + 'els_token') !== pemilik) throw new Error('Dibatalkan karena cabangnya sudah berganti.');
       delete r.data.beranda;
       localStorage.setItem(c.depan + 'els_token', r.data.token);
       localStorage.setItem(c.depan + 'els_sesi_baru', JSON.stringify(r.data));
       localStorage.setItem(c.depan + 'els_hari_tamu', String(d.hari));
       if (!sebelum) kirim({ els: 'tamu-siap', kode: d.ke, hari: String(d.hari) });
-      if (window.caches && J.tanda && J.tanda !== ingat(c.kilat + '_tanda')) return Kilat.unduh(J, d.ke);
-    }).then(tutup, tutup);
+    });
+  }
+
+  /*
+   * Menambah akun atau petugas untuk cabang lain tanpa berpindah: permintaannya dikirim
+   * ke server cabang itu dengan sesi orang ini di sana. Hanya fungsi di daftar ini.
+   */
+  var LINTAS = ['apiKelolaUser', 'apiCreateUser', 'apiSavePetugasGudang', 'apiSaveTeknisi', 'apiSaveSales'];
+  var lintas = {};
+  function keCabang(d, dari) {
+    var jawab = function (ok, v) { try { dari.postMessage({ els: 'lintas-jawab', n: d.n, ok: ok, v: v }, '*'); } catch (er) {} };
+    if (!CAB.hasOwnProperty(d.ke) || d.ke === KINI || sebelum || LINTAS.indexOf(d.f) < 0) return jawab(false, 'Cabang itu tidak bisa dibuka dari sini.');
+    var J = lintas[d.ke];
+    if (!J) { J = lintas[d.ke] = buatJembatan(CAB[d.ke].alamat); J.buka(); }
+    clearTimeout(J.jam);
+    J.jam = setTimeout(function () { J.lepas(); if (lintas[d.ke] === J) delete lintas[d.ke]; }, 180000);      // dipakai lagi saat menyimpan
+    (d.izin ? tukarIzin(J, d) : Promise.resolve()).then(function () {
+      var p = Object.assign({}, d.p, { token: localStorage.getItem(CAB[d.ke].depan + 'els_token') || '' });
+      return J.minta(d.f, p);
+    }).then(function (raw) { jawab(true, raw); }, function (e) { jawab(false, e.message); });
   }
   function selesaiPindah() {
     if (!sebelum) return;
@@ -668,6 +694,7 @@ try {
     var d = e.data;
     if (!d || !d.els) return;
     if (dariBingkai(e.source, Jembatan.el)) return Jembatan.terima(e, d);
+    for (var l in lintas) if (dariBingkai(e.source, lintas[l].el)) return lintas[l].terima(e, d);
     for (var s in siapan) if (dariBingkai(e.source, siapan[s].el)) return siapan[s].terima(e, d);
     if (sebelum && dariBingkai(e.source, sebelum.jembatan.el)) return sebelum.jembatan.terima(e, d);
     if (sebelum && dariBingkai(e.source, sebelum.bingkai)) { try { dariSebelum(e, d); } catch (er) {} return; }
@@ -706,6 +733,7 @@ try {
       if (d.els === 'hapus' && d.k) { localStorage.removeItem(DEPAN + d.k); return; }
       if (d.els === 'pindah') { pindah(d); return; }
       if (d.els === 'siapkan') { siapkan(d); return; }
+      if (d.els === 'lintas') { keCabang(d, e.source); return; }
       if (d.els === 'tamu-hapus') { if (KINI === RUMAH) tamuHapus(); return; }
 
       if (d.els === 'kode-cari') {
