@@ -50,12 +50,13 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   }
 
-  #app {
+  #app, #app-lama {
     display: block;
     border: 0;
     width: 100%;
     height: 100%;
   }
+  #app-lama { position: fixed; top: 0; left: 0; z-index: 2 }      /* cabang yang sedang ditinggalkan */
 
   /* Layar pembuka: tokoh laptop kecil dan sapaan. Gaya .lk sama dengan
      yang di dalam aplikasinya (Styles.html). */
@@ -276,8 +277,20 @@ try {
      - Kalau gagal tampil dalam 6 detik: simpanannya dibuang dan
        aplikasinya dibuka dari Google seperti dulu.
      ============================================================ */
-  var TANDA = CAB[KINI].kilat + '_tanda', MATI = CAB[KINI].kilat + '_mati', SIMPAN = CAB[KINI].simpan, ISI = './aplikasi';
+  var TANDA, MATI, SIMPAN, ISI = './aplikasi';
   var tampil = false;                      // layar pertama aplikasinya sudah tergambar
+  var disiapkan = 0;                       // putaran yang kodenya sudah dijadwalkan disimpan
+  var putaran = 0;                         // bertambah setiap cabangnya dimuat; yang lama berhenti sendiri
+  /*
+   * Selama pindah cabang, yang lama tetap terlihat di atas dan yang baru disiapkan di
+   * bawahnya. Keduanya ditukar begitu yang baru siap, jadi layar muat tidak muncul lagi.
+   */
+  var sebelum = null;
+  function pakaiCabang(kode) {
+    KINI = kode; DEPAN = CAB[kode].depan; ALAMAT = CAB[kode].alamat;
+    TANDA = CAB[kode].kilat + '_tanda'; MATI = CAB[kode].kilat + '_mati'; SIMPAN = CAB[kode].simpan;
+  }
+  pakaiCabang(KINI);
 
   function ingat(k, v) {
     try {
@@ -321,6 +334,11 @@ try {
   function gantiBingkai(b) {
     var lama = bingkai;
     bingkai = b;
+    if (sebelum && lama === sebelum.bingkai) {
+      lama.id = 'app-lama';
+      lama.parentNode.appendChild(b);
+      return;
+    }
     lama.parentNode.replaceChild(b, lama);
   }
 
@@ -337,9 +355,10 @@ try {
 
     simpanan: function () {
       if (!window.caches || !ingat(TANDA) || Date.now() - Number(ingat(MATI) || 0) < 86400000) return Promise.resolve('');
+      var tanda = TANDA;
       return caches.open(SIMPAN).then(function (c) { return c.match(ISI); })
         .then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; })
-        .then(function (html) { if (!html) ingat(TANDA, ''); return html; });      // simpanannya hilang: disiapkan lagi nanti
+        .then(function (html) { if (!html) ingat(tanda, ''); return html; });      // simpanannya hilang: disiapkan lagi nanti
     },
 
     pasang: function (html) {
@@ -362,38 +381,38 @@ try {
       if (tanda === '') { Kilat.buang(); return Promise.resolve(false); }      // dimatikan dari Pengaturan
       if (tanda && tanda === ingat(TANDA)) return Promise.resolve(tanda !== Kilat.pakai);
       if (!window.caches) return Promise.resolve(false);
+      // Cabangnya bisa berganti selama menunggu: kodenya tetap disimpan di tempat cabang yang meminta
+      var kode = KINI, tempat = TANDA, simpan = SIMPAN;
       return Jembatan.minta('apiKodeApp', { punya: ingat(TANDA) }).then(function (raw) {
         var r = JSON.parse(raw), d = r.ok && r.data;
         if (!d) throw new Error(r.message);
-        if (!d.html) return !!d.tanda && d.tanda !== Kilat.pakai;      // sudah tersimpan dari tab lain
+        if (!d.html) return kode === KINI && !!d.tanda && d.tanda !== Kilat.pakai;      // sudah tersimpan dari tab lain
         if (d.html.indexOf('App.start()') < 0) throw new Error('isi tidak utuh');
-        return caches.open(SIMPAN).then(function (c) {
+        return caches.open(simpan).then(function (c) {
           return c.put(ISI, new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
-        }).then(function () { ingat(TANDA, d.tanda); return true; });
+        }).then(function () { ingat(tempat, d.tanda); return kode === KINI; });
       });
     }
   };
 
-  /* Bingkai kecil milik Google: hanya di sana fungsi server bisa dipanggil */
-  var Jembatan = {
+  /* Bingkai kecil milik Google: hanya di sana fungsi server bisa dipanggil. Satu untuk tiap cabang */
+  function buatJembatan(alamat) { var J = {
     el: null, jendela: null, asal: '', siap: false, no: 0, jalan: {}, antre: [], coba: null,
 
     buka: function () {
-      var J = Jembatan;
       J.lepas();
       J.el = document.createElement('iframe');
       J.el.id = 'jembatan';
       J.el.title = 'Penghubung';
       J.el.setAttribute('aria-hidden', 'true');
       J.el.tabIndex = -1;
-      J.el.src = ALAMAT + '?jembatan=1';
+      J.el.src = alamat + '?jembatan=1';
       document.body.appendChild(J.el);
       // Google kadang menggantung halamannya: dibuka ulang, yang belum terkirim tetap menunggu
       J.coba = setTimeout(function () { if (!J.siap) J.buka(); }, 9000);
     },
 
     lepas: function () {
-      var J = Jembatan;
       clearTimeout(J.coba);
       if (J.el) J.el.remove();
       J.el = J.jendela = null;
@@ -401,15 +420,16 @@ try {
     },
 
     terima: function (e, d) {
-      var J = Jembatan;
       if (d.els === 'jembatan') {
         clearTimeout(J.coba);
         J.jendela = e.source; J.asal = e.origin; J.siap = true;
         J.antre.splice(0).forEach(J.kirim);
+        if (J !== Jembatan) return;                         // cabang yang sedang ditinggalkan
         Kilat.cocokkan(d.tanda).then(function (baru) {
+          if (J !== Jembatan) return;
           if (Kilat.nyala) { if (baru) kirim({ els: 'kode-siap' }); }
           else J.lepas();                                    // hanya menyiapkan untuk pembukaan berikutnya
-        }).catch(function () { if (!Kilat.nyala) J.lepas(); });
+        }).catch(function () { if (J === Jembatan && !Kilat.nyala) J.lepas(); });
         return;
       }
       if (d.els !== 'rpc-jawab' || !J.jalan[d.n]) return;
@@ -419,7 +439,7 @@ try {
     },
 
     panggil: function (f, p, jawab) {
-      var J = Jembatan, x = { n: ++J.no, f: f, p: p, jawab: jawab };
+      var x = { n: ++J.no, f: f, p: p, jawab: jawab };
       if (J.siap) return J.kirim(x);
       J.antre.push(x);
       setTimeout(function () {
@@ -430,28 +450,34 @@ try {
       }, 30000);
     },
     kirim: function (x) {
-      var J = Jembatan;
       J.jalan[x.n] = x;
       J.jendela.postMessage({ els: 'rpc', n: x.n, f: x.f, p: x.p }, J.asal);
     },
     minta: function (f, p) {
       return new Promise(function (ya, tidak) {
-        Jembatan.panggil(f, p, function (ok, v) { if (ok) ya(v); else tidak(new Error(v)); });
+        J.panggil(f, p, function (ok, v) { if (ok) ya(v); else tidak(new Error(v)); });
       });
     }
-  };
+  }; return J; }
+  var Jembatan = buatJembatan(ALAMAT);
 
-  Kilat.simpanan().then(function (html) {
-    if (!html) return dariGoogle();
-    Jembatan.buka();
-    Kilat.pasang(html);
-    setTimeout(function () {
-      if (tampil) return;
-      ingat(MATI, String(Date.now()));
-      Kilat.buang();
-      dariGoogle(true);
-    }, 6000);
-  });
+  function muatAplikasi() {
+    var ini = ++putaran;
+    tampil = false;
+    Kilat.simpanan().then(function (html) {
+      if (ini !== putaran) return;
+      if (!html) return dariGoogle();
+      Jembatan.buka();
+      Kilat.pasang(html);
+      setTimeout(function () {
+        if (tampil || ini !== putaran) return;
+        ingat(MATI, String(Date.now()));
+        Kilat.buang();
+        dariGoogle(true);
+      }, 6000);
+    });
+  }
+  muatAplikasi();
 
   /*
    * Layar muat disingkirkan setelah isinya tampil.
@@ -553,6 +579,8 @@ try {
   /** Mengganti cabang di tempat. izin, pesan, dan keluar dititipkan untuk dibaca aplikasi tujuannya */
   function pindah(d) {
     if (!CAB.hasOwnProperty(d.ke) || d.ke === KINI) return;
+    // Cabang tujuannya menolak: kembali ke layar yang masih terbuka di atasnya
+    if (sebelum) { if (d.ke === sebelum.kini) batalPindah(d.pesan); return; }
     var ke = CAB[d.ke].depan;
     var tema = localStorage.getItem(DEPAN + 'els_tema');                  // pilihan perangkat, bukan pilihan cabang
     if (tema === null) localStorage.removeItem(ke + 'els_tema'); else localStorage.setItem(ke + 'els_tema', tema);
@@ -560,8 +588,44 @@ try {
     if (d.buka) localStorage.setItem(ke + 'els_buka', String(d.buka).slice(0, 2000)); else localStorage.removeItem(ke + 'els_buka');
     if (d.pesan) localStorage.setItem(ke + 'els_pesan', String(d.pesan).slice(0, 300));
     if (d.keluar) { localStorage.setItem(ke + 'els_keluar', '1'); tamuHapus(); }
+    sebelum = { kini: KINI, depan: DEPAN, bingkai: bingkai, jembatan: Jembatan, nyala: Kilat.nyala, pakai: Kilat.pakai, penanya: penanya, asal: asal };
     sessionStorage.setItem('els_cabang', d.ke);
-    location.reload();
+    pakaiCabang(d.ke);
+    Jembatan = buatJembatan(ALAMAT);
+    muatAplikasi();
+    var ini = putaran;
+    setTimeout(function () { if (sebelum && ini === putaran) location.reload(); }, 25000);      // macet: dibuka dari awal
+  }
+  function selesaiPindah() {
+    if (!sebelum) return;
+    var x = sebelum;
+    sebelum = null;
+    x.jembatan.lepas();
+    x.bingkai.remove();
+  }
+  function batalPindah(pesan) {
+    var x = sebelum;
+    sebelum = null;
+    putaran++;
+    Jembatan.lepas();
+    bingkai.remove();
+    pakaiCabang(x.kini);
+    sessionStorage.setItem('els_cabang', KINI);
+    bingkai = x.bingkai; bingkai.id = 'app';
+    Jembatan = x.jembatan; Kilat.nyala = x.nyala; Kilat.pakai = x.pakai;
+    penanya = x.penanya; asal = x.asal; tampil = true;
+    kirim({ els: 'pindah-batal', pesan: String(pesan || '').slice(0, 300) });
+  }
+  /** Layar yang sedang ditinggalkan hanya boleh menyelesaikan pekerjaannya sendiri */
+  function dariSebelum(e, d) {
+    if (d.els === 'rpc') teruskan(sebelum.jembatan, e.source, d);
+    else if (d.els === 'simpan' && d.k) localStorage.setItem(sebelum.depan + d.k, d.v);
+    else if (d.els === 'hapus' && d.k) localStorage.removeItem(sebelum.depan + d.k);
+  }
+  function teruskan(J, dari, d) {
+    J.panggil(d.f, d.p, function (ok, v) {
+      try { dari.postMessage({ els: 'rpc-jawab', n: d.n, ok: ok, v: v }, '*'); } catch (er) {}
+    });
   }
   /** Super Admin keluar: login cabang lain di perangkat ini ikut dibuang */
   function tamuHapus() {
@@ -571,21 +635,26 @@ try {
     var d = e.data;
     if (!d || !d.els) return;
     if (dariBingkai(e.source, Jembatan.el)) return Jembatan.terima(e, d);
+    if (sebelum && dariBingkai(e.source, sebelum.jembatan.el)) return sebelum.jembatan.terima(e, d);
+    if (sebelum && dariBingkai(e.source, sebelum.bingkai)) { try { dariSebelum(e, d); } catch (er) {} return; }
     if (!dariBingkai(e.source, bingkai)) return;
 
     // Aplikasi sudah menggambar layar pertamanya
     if (d.els === 'siap') {
+      if (d.tunggu && sebelum) { tampil = true; return; }           // hidup, tetapi layarnya belum tergambar
       singkirkanMuat();
+      selesaiPindah();
       // Dibuka dari Google: kodenya disimpan untuk pembukaan berikutnya, sesudah orangnya mulai bekerja
-      if (!tampil && !Kilat.nyala && window.caches) setTimeout(function () { if (!Kilat.nyala) Jembatan.buka(); }, 7000);
+      var ini = putaran;
+      if (ini !== disiapkan && !Kilat.nyala && window.caches) {
+        disiapkan = ini;
+        setTimeout(function () { if (!Kilat.nyala && !sebelum && ini === putaran) Jembatan.buka(); }, 7000);
+      }
       tampil = true;
       return;
     }
     if (d.els === 'rpc') {
-      var dari = e.source;
-      Jembatan.panggil(d.f, d.p, function (ok, v) {
-        try { dari.postMessage({ els: 'rpc-jawab', n: d.n, ok: ok, v: v }, '*'); } catch (er) {}
-      });
+      teruskan(Jembatan, e.source, d);
       return;
     }
 
@@ -610,7 +679,9 @@ try {
         return;
       }
       if (d.els === 'muat-ulang') {
-        Kilat.simpanan().then(function (html) { if (html) Kilat.pasang(html); else location.reload(); });
+        if (sebelum) return;
+        var kini = putaran;
+        Kilat.simpanan().then(function (html) { if (kini !== putaran) return; if (html) Kilat.pasang(html); else location.reload(); });
         return;
       }
 
