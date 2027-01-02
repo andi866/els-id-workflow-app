@@ -382,15 +382,22 @@ try {
       if (tanda && tanda === ingat(TANDA)) return Promise.resolve(tanda !== Kilat.pakai);
       if (!window.caches) return Promise.resolve(false);
       // Cabangnya bisa berganti selama menunggu: kodenya tetap disimpan di tempat cabang yang meminta
-      var kode = KINI, tempat = TANDA, simpan = SIMPAN;
-      return Jembatan.minta('apiKodeApp', { punya: ingat(TANDA) }).then(function (raw) {
+      var kode = KINI;
+      return Kilat.unduh(Jembatan, kode).then(function (d) {
+        return kode === KINI && !!d.tanda && d.tanda !== Kilat.pakai;
+      });
+    },
+
+    unduh: function (J, kode) {
+      var tempat = CAB[kode].kilat + '_tanda';
+      return J.minta('apiKodeApp', { punya: ingat(tempat) }).then(function (raw) {
         var r = JSON.parse(raw), d = r.ok && r.data;
         if (!d) throw new Error(r.message);
-        if (!d.html) return kode === KINI && !!d.tanda && d.tanda !== Kilat.pakai;      // sudah tersimpan dari tab lain
+        if (!d.html) return d;                                         // sudah tersimpan dari tab lain
         if (d.html.indexOf('App.start()') < 0) throw new Error('isi tidak utuh');
-        return caches.open(simpan).then(function (c) {
+        return caches.open(CAB[kode].simpan).then(function (c) {
           return c.put(ISI, new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
-        }).then(function () { ingat(tempat, d.tanda); return kode === KINI; });
+        }).then(function () { ingat(tempat, d.tanda); return d; });
       });
     }
   };
@@ -422,7 +429,7 @@ try {
     terima: function (e, d) {
       if (d.els === 'jembatan') {
         clearTimeout(J.coba);
-        J.jendela = e.source; J.asal = e.origin; J.siap = true;
+        J.jendela = e.source; J.asal = e.origin; J.siap = true; J.tanda = d.tanda;
         J.antre.splice(0).forEach(J.kirim);
         if (J !== Jembatan) return;                         // cabang yang sedang ditinggalkan
         Kilat.cocokkan(d.tanda).then(function (baru) {
@@ -584,7 +591,8 @@ try {
     var ke = CAB[d.ke].depan;
     var tema = localStorage.getItem(DEPAN + 'els_tema');                  // pilihan perangkat, bukan pilihan cabang
     if (tema === null) localStorage.removeItem(ke + 'els_tema'); else localStorage.setItem(ke + 'els_tema', tema);
-    if (d.izin) localStorage.setItem(ke + 'els_izin', String(d.izin)); else localStorage.removeItem(ke + 'els_izin');
+    if (d.izin) { localStorage.setItem(ke + 'els_izin', String(d.izin)); localStorage.removeItem(ke + 'els_sesi_baru'); }
+    else localStorage.removeItem(ke + 'els_izin');
     if (d.buka) localStorage.setItem(ke + 'els_buka', String(d.buka).slice(0, 2000)); else localStorage.removeItem(ke + 'els_buka');
     if (d.pesan) localStorage.setItem(ke + 'els_pesan', String(d.pesan).slice(0, 300));
     if (d.keluar) { localStorage.setItem(ke + 'els_keluar', '1'); tamuHapus(); }
@@ -595,6 +603,31 @@ try {
     muatAplikasi();
     var ini = putaran;
     setTimeout(function () { if (sebelum && ini === putaran) location.reload(); }, 25000);      // macet: dibuka dari awal
+  }
+  /*
+   * Supaya pindah pertama hari itu pun seketika: sesi dan kode cabang tujuan disiapkan
+   * di belakang, lewat bingkai penghubung sementara. Gagal berarti dibiarkan saja,
+   * pindahnya tetap bisa lewat jalan biasa. Hanya diminta aplikasi Super Admin.
+   */
+  var siapan = {};
+  function siapkan(d) {
+    var c = CAB.hasOwnProperty(d.ke) && d.ke !== KINI && CAB[d.ke];
+    if (!c || siapan[d.ke] || sebelum || !d.izin) return;
+    var J = siapan[d.ke] = buatJembatan(c.alamat), pemilik = localStorage.getItem(DEPAN + 'els_token');
+    var tutup = function () { if (siapan[d.ke] === J) delete siapan[d.ke]; J.lepas(); };
+    setTimeout(tutup, 60000);
+    J.buka();
+    J.minta('apiMasukIzin', { izin: String(d.izin), device: navigator.userAgent }).then(function (raw) {
+      var r = JSON.parse(raw);
+      // Sudah pindah sendiri atau sudah keluar selama ditunggu: tidak dipakai
+      if (!r.ok || KINI === d.ke || localStorage.getItem(DEPAN + 'els_token') !== pemilik) throw new Error('batal');
+      delete r.data.beranda;
+      localStorage.setItem(c.depan + 'els_token', r.data.token);
+      localStorage.setItem(c.depan + 'els_sesi_baru', JSON.stringify(r.data));
+      localStorage.setItem(c.depan + 'els_hari_tamu', String(d.hari));
+      if (!sebelum) kirim({ els: 'tamu-siap', kode: d.ke, hari: String(d.hari) });
+      if (window.caches && J.tanda && J.tanda !== ingat(c.kilat + '_tanda')) return Kilat.unduh(J, d.ke);
+    }).then(tutup, tutup);
   }
   function selesaiPindah() {
     if (!sebelum) return;
@@ -635,6 +668,7 @@ try {
     var d = e.data;
     if (!d || !d.els) return;
     if (dariBingkai(e.source, Jembatan.el)) return Jembatan.terima(e, d);
+    for (var s in siapan) if (dariBingkai(e.source, siapan[s].el)) return siapan[s].terima(e, d);
     if (sebelum && dariBingkai(e.source, sebelum.jembatan.el)) return sebelum.jembatan.terima(e, d);
     if (sebelum && dariBingkai(e.source, sebelum.bingkai)) { try { dariSebelum(e, d); } catch (er) {} return; }
     if (!dariBingkai(e.source, bingkai)) return;
@@ -671,6 +705,7 @@ try {
       if (d.els === 'simpan' && d.k) { localStorage.setItem(DEPAN + d.k, d.v); return; }
       if (d.els === 'hapus' && d.k) { localStorage.removeItem(DEPAN + d.k); return; }
       if (d.els === 'pindah') { pindah(d); return; }
+      if (d.els === 'siapkan') { siapkan(d); return; }
       if (d.els === 'tamu-hapus') { if (KINI === RUMAH) tamuHapus(); return; }
 
       if (d.els === 'kode-cari') {
