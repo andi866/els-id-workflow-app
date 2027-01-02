@@ -557,6 +557,7 @@ try {
     var tema = localStorage.getItem(DEPAN + 'els_tema');                  // pilihan perangkat, bukan pilihan cabang
     if (tema === null) localStorage.removeItem(ke + 'els_tema'); else localStorage.setItem(ke + 'els_tema', tema);
     if (d.izin) localStorage.setItem(ke + 'els_izin', String(d.izin)); else localStorage.removeItem(ke + 'els_izin');
+    if (d.buka) localStorage.setItem(ke + 'els_buka', String(d.buka).slice(0, 2000)); else localStorage.removeItem(ke + 'els_buka');
     if (d.pesan) localStorage.setItem(ke + 'els_pesan', String(d.pesan).slice(0, 300));
     if (d.keluar) { localStorage.setItem(ke + 'els_keluar', '1'); tamuHapus(); }
     sessionStorage.setItem('els_cabang', d.ke);
