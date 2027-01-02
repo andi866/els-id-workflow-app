@@ -175,9 +175,35 @@
 </head>
 <body>
 <script>
+/* ============================================================
+   CABANG DI DALAM PEMBUNGKUS INI (2 Jan 2027)
+
+   Super Admin pindah cabang tanpa berganti alamat: halaman ini dimuat
+   ulang dengan isi cabang lain. Semua orang selain Super Admin hanya
+   memakai RUMAH.
+
+     alamat   alamat /exec dari deploy Apps Script cabang itu. Yang /dev
+              hanya bisa dibuka pemilik skripnya.
+     depan    awalan simpanan perangkat, supaya login tiap cabang terpisah
+
+   Cabang yang dipilih hanya diingat selama aplikasinya terbuka
+   (sessionStorage): dibuka lagi, selalu mulai dari RUMAH.
+   ============================================================ */
+var RUMAH = 'PWT_KOTA';
+var CAB = {
+  PWT_KOTA: { nama: 'ELS.ID Purwokerto', depan: '', kilat: 'elsk', simpan: 'els-app',
+    alamat: 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEXrcDPeIxRISCF34cnY95FDH7y-Syb2CLYxFSKJDds2/exec' },
+  PEKALONGAN: { nama: 'ELS.ID Kota Pekalongan', depan: 'tamu:PEKALONGAN:', kilat: 'tamu-pkl', simpan: 'els-app-pekalongan',
+    alamat: 'https://script.google.com/macros/s/AKfycbx3gBARmQTqNWA7wxIRNLMTe1Rrz9zE5oFXSh69dLBTBnIuV3EigXIDWpaodtsQ6X9K/exec' }
+};
+var KINI = RUMAH;
+try { KINI = sessionStorage.getItem('els_cabang') || RUMAH; } catch (e) {}
+if (!CAB[KINI]) KINI = RUMAH;
+var DEPAN = CAB[KINI].depan, ALAMAT = CAB[KINI].alamat;
+
 // Tema sama dengan aplikasinya sejak layar muat (otomatis: malam jam 18 sampai 4)
 try {
-  var tema = localStorage.getItem('els_tema'), jam = new Date().getHours();
+  var tema = localStorage.getItem(DEPAN + 'els_tema'), jam = new Date().getHours();
   if (tema === 'gelap' || (tema !== 'terang' && (jam >= 18 || jam < 4))) {
     document.documentElement.classList.add('gelap');
   }
@@ -188,7 +214,7 @@ try {
   <div class="lk" aria-hidden="true"><i class="lk-by"></i><div class="lk-bd"><i class="lk-kk a"></i><i class="lk-kk b"></i><i class="lk-tg a"></i><i class="lk-tg b"></i><i class="lk-ly"></i><i class="lk-al"></i><div class="lk-mt"><i></i><i></i></div><i class="lk-pp a"></i><i class="lk-pp b"></i><i class="lk-ml"></i></div><i class="lk-bt a"></i><i class="lk-bt b"></i><i class="lk-bt c"></i></div>
   <b id="sapa">Halo!</b>
   <span id="pesan">Sebentar, ya. Hampir siap.</span>
-  <small>ELS.ID Purwokerto</small>
+  <small id="muat-cabang"></small>
 
   <div id="gagal">
     <p style="color:#71798A;font-size:13px;line-height:1.5">
@@ -204,7 +230,8 @@ try {
 /* Nama depan dititipkan aplikasinya, dan dibuang saat keluar. Dipasang sebagai teks. */
 (function () {
   var jam = new Date().getHours(), nama = '';
-  try { nama = String(JSON.parse(localStorage.getItem('els_kerangka')).p || ''); } catch (e) {}
+  document.getElementById('muat-cabang').textContent = CAB[KINI].nama;
+  try { nama = String(JSON.parse(localStorage.getItem(DEPAN + 'els_kerangka') || localStorage.getItem('els_kerangka')).p || ''); } catch (e) {}
   if (nama) document.getElementById('sapa').textContent = 'Halo, ' + nama + '!';
   document.getElementById('pesan').textContent = 'Selamat ' +
     (jam >= 4 && jam < 11 ? 'pagi' : jam >= 11 && jam < 15 ? 'siang' : jam >= 15 && jam < 18 ? 'sore' : 'malam') + '.';
@@ -225,18 +252,6 @@ try {
         allow="clipboard-write *; autoplay *"></iframe>
 
 <script>
-/* ============================================================
-   ALAMAT APLIKASI
-
-   Ganti baris di bawah dengan alamat /exec dari deploy Apps
-   Script. Ambil dari Apps Script → Deploy → Kelola deployment →
-   salin URL Web app.
-
-   Alamatnya berakhiran /exec, bukan /dev. Yang /dev hanya bisa
-   dibuka oleh pemilik skripnya sendiri.
-   ============================================================ */
-var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEXrcDPeIxRISCF34cnY95FDH7y-Syb2CLYxFSKJDds2/exec';
-
 (function () {
   var bingkai = document.getElementById('app');
   var muat = document.getElementById('muat');
@@ -244,11 +259,6 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
   var pesan = document.getElementById('pesan');
 
   document.getElementById('buka-langsung').href = ALAMAT;
-
-  if (ALAMAT.indexOf('GANTI_DENGAN') === 0) {
-    pesan.textContent = 'Alamat aplikasi belum diisi di index.html';
-    return;
-  }
 
   /* ============================================================
      APLIKASI DIBUKA DARI PERANGKAT (29 Des)
@@ -266,7 +276,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
      - Kalau gagal tampil dalam 6 detik: simpanannya dibuang dan
        aplikasinya dibuka dari Google seperti dulu.
      ============================================================ */
-  var TANDA = 'elsk_tanda', MATI = 'elsk_mati', ISI = './aplikasi';
+  var TANDA = CAB[KINI].kilat + '_tanda', MATI = CAB[KINI].kilat + '_mati', SIMPAN = CAB[KINI].simpan, ISI = './aplikasi';
   var tampil = false;                      // layar pertama aplikasinya sudah tergambar
 
   function ingat(k, v) {
@@ -327,7 +337,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
 
     simpanan: function () {
       if (!window.caches || !ingat(TANDA) || Date.now() - Number(ingat(MATI) || 0) < 86400000) return Promise.resolve('');
-      return caches.open('els-app').then(function (c) { return c.match(ISI); })
+      return caches.open(SIMPAN).then(function (c) { return c.match(ISI); })
         .then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; })
         .then(function (html) { if (!html) ingat(TANDA, ''); return html; });      // simpanannya hilang: disiapkan lagi nanti
     },
@@ -344,7 +354,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
 
     buang: function () {
       ingat(TANDA, '');
-      try { caches.delete('els-app'); } catch (e) {}
+      try { caches.delete(SIMPAN); } catch (e) {}
     },
 
     /** Mencocokkan kode yang tersimpan dengan yang di server; true kalau ada yang lebih baru dari yang tampil */
@@ -357,7 +367,7 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
         if (!d) throw new Error(r.message);
         if (!d.html) return !!d.tanda && d.tanda !== Kilat.pakai;      // sudah tersimpan dari tab lain
         if (d.html.indexOf('App.start()') < 0) throw new Error('isi tidak utuh');
-        return caches.open('els-app').then(function (c) {
+        return caches.open(SIMPAN).then(function (c) {
           return c.put(ISI, new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
         }).then(function () { ingat(TANDA, d.tanda); return true; });
       });
@@ -532,9 +542,29 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
     var isi = {};
     for (var i = 0; i < localStorage.length; i++) {
       var k = localStorage.key(i);
-      if (k && k.indexOf('els_') === 0) isi[k] = localStorage.getItem(k);
+      if (k && k.indexOf(DEPAN + 'els_') === 0) isi[k.slice(DEPAN.length)] = localStorage.getItem(k);
     }
-    return { els: 'data', data: isi, sidik: bisaHp, kamera: Kamera.bisa, kilat: Kilat.nyala };
+    var hari = {};
+    for (var c in CAB) if (c !== RUMAH) hari[c] = localStorage.getItem(CAB[c].depan + 'els_token') ? ingat(CAB[c].depan + 'els_hari_tamu') : '';
+    // Kunci sidik jari milik rumahnya: tidak dipakai saat bertamu
+    return { els: 'data', data: isi, sidik: bisaHp && KINI === RUMAH, kamera: Kamera.bisa, kilat: Kilat.nyala, rumah: RUMAH, hari: hari };
+  }
+
+  /** Mengganti cabang di tempat. izin, pesan, dan keluar dititipkan untuk dibaca aplikasi tujuannya */
+  function pindah(d) {
+    if (!CAB.hasOwnProperty(d.ke) || d.ke === KINI) return;
+    var ke = CAB[d.ke].depan;
+    var tema = localStorage.getItem(DEPAN + 'els_tema');                  // pilihan perangkat, bukan pilihan cabang
+    if (tema === null) localStorage.removeItem(ke + 'els_tema'); else localStorage.setItem(ke + 'els_tema', tema);
+    if (d.izin) localStorage.setItem(ke + 'els_izin', String(d.izin)); else localStorage.removeItem(ke + 'els_izin');
+    if (d.pesan) localStorage.setItem(ke + 'els_pesan', String(d.pesan).slice(0, 300));
+    if (d.keluar) { localStorage.setItem(ke + 'els_keluar', '1'); tamuHapus(); }
+    sessionStorage.setItem('els_cabang', d.ke);
+    location.reload();
+  }
+  /** Super Admin keluar: login cabang lain di perangkat ini ikut dibuang */
+  function tamuHapus() {
+    Object.keys(localStorage).forEach(function (k) { if (k.indexOf('tamu:') === 0) localStorage.removeItem(k); });
   }
   window.addEventListener('message', function (e) {
     var d = e.data;
@@ -568,8 +598,10 @@ var ALAMAT = 'https://script.google.com/macros/s/AKfycbztPv_SAjUrrTHLwBCIUJ3aYEX
         return;
       }
 
-      if (d.els === 'simpan' && d.k) { localStorage.setItem(d.k, d.v); return; }
-      if (d.els === 'hapus' && d.k) { localStorage.removeItem(d.k); return; }
+      if (d.els === 'simpan' && d.k) { localStorage.setItem(DEPAN + d.k, d.v); return; }
+      if (d.els === 'hapus' && d.k) { localStorage.removeItem(DEPAN + d.k); return; }
+      if (d.els === 'pindah') { pindah(d); return; }
+      if (d.els === 'tamu-hapus') { if (KINI === RUMAH) tamuHapus(); return; }
 
       if (d.els === 'kode-cari') {
         Kilat.cocokkan().then(function (ada) { kirim({ els: ada ? 'kode-siap' : 'kode-gagal' }); },
